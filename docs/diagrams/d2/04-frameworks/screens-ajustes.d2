@@ -1,0 +1,341 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › pantallas › ajustes" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_SettingsKeys: "«abstract» SettingsKeys" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const topBar": "ValueKey<String>"
+    "+static const soundEffects": "ValueKey<String>"
+    "+static const music": "ValueKey<String>"
+    "+static const languageChips": "ValueKey<String>"
+    "+static const theme": "ValueKey<String>"
+    "+static const themeChips": "ValueKey<String>"
+    "+static const avatarChips": "ValueKey<String>"
+    "+static const avatar": "ValueKey<String>"
+    "+static const cellShapeChips": "ValueKey<String>"
+    "+static const saveFailed": "ValueKey<String>"
+    "+static const account": "ValueKey<String>"
+    "+static const signIn": "ValueKey<String>"
+    "+static const createAccount": "ValueKey<String>"
+    "+static const signedInAs": "ValueKey<String>"
+    "+static const signOut": "ValueKey<String>"
+    "+static const signOutFailed": "ValueKey<String>"
+    "+static const version": "ValueKey<String>"
+    "+static const tileSymbolChips": "ValueKey<String>"
+  }
+  c_SettingsScreen: "SettingsScreen\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SettingsScreen(onBack, version, onSignIn?, onCreateAccount?, signedInAs?, shapes?, themesOn?, avatarsOn?, key?)": ""
+    "+onBack": "void Function()"
+    "+version": "String"
+    "+onSignIn": "void Function()?"
+    "+onCreateAccount": "void Function()?"
+    "+signedInAs": "String?"
+    "+shapes": "List<String>"
+    "+themesOn": "bool"
+    "+avatarsOn": "bool"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Account: "_Account\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Account(text: String, name: String)": ""
+    "+text": "String"
+    "+name": "String"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__AvatarChips: "_AvatarChips\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_AvatarChips()": ""
+    "-static const _drawing": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__CellShapeChips: "_CellShapeChips\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_CellShapeChips(shapes: List<String>)": ""
+    "+shapes": "List<String>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__LanguageChips: "_LanguageChips\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_LanguageChips()": ""
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SaveFailure: "_SaveFailure\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SaveFailure()": ""
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Section: "_Section\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Section(title: String, children: List<Widget>, key?: Key?)": ""
+    "+title": "String"
+    "+children": "List<Widget>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SignInButton: "_SignInButton\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SignInButton(label: String, onTap: void Function()?)": ""
+    "+label": "String"
+    "+onTap": "void Function()?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SignOutLink: "_SignOutLink\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SignOutLink(onTap: void Function()?)": ""
+    "+onTap": "void Function()?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SignedInAs: "_SignedInAs\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SignedInAs(text: String, name: String)": ""
+    "+text": "String"
+    "+name": "String"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SoundSwitches: "_SoundSwitches\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SoundSwitches()": ""
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SwitchRow: "_SwitchRow\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SwitchRow(label: String, on: bool, onTap: void Function(), key?: Key?)": ""
+    "+label": "String"
+    "+on": "bool"
+    "+onTap": "void Function()"
+    "-static const _trackWidth": "double"
+    "-static const _trackHeight": "double"
+    "-static const _trackBorder": "double"
+    "-static const _knob": "double"
+    "-static const _knobIcon": "double"
+    "-static const _minHeight": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__ThemeChips: "_ThemeChips\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_ThemeChips()": ""
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__TileSymbolChips: "_TileSymbolChips\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_TileSymbolChips()": ""
+    "+build(context: BuildContext)": "Widget"
+  }
+  ref_SettingsScreen_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SettingsScreen_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SettingsScreen_HexaQuietLink: "HexaQuietLink\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SettingsScreen_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SettingsScreen_HexaTopBar: "HexaTopBar\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SettingsScreen_HexaTopBarAction: "HexaTopBarAction\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SettingsScreen_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Account_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Account_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Account_SignOutCubit: "SignOutCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Account_SignOutState: "SignOutState\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Account_failureText: "failureText\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_CosmeticCubit: "CosmeticCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_CosmeticState: "CosmeticState\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AvatarChips_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_CellShapeChange: "CellShapeChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_CellShapeChoice: "CellShapeChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__CellShapeChips_cellShapeName: "cellShapeName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LanguageChips_AppLanguage: "AppLanguage\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LanguageChips_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LanguageChips_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LanguageChips_LanguageChange: "LanguageChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LanguageChips_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LanguageChips_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SaveFailure_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SaveFailure_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Section_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Section_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Section_HexaShadows: "HexaShadows\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Section_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Section_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignInButton_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignInButton_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignInButton_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignInButton_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignInButton_HexaTappable: "HexaTappable\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignInButton_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignOutLink_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignOutLink_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignOutLink_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignOutLink_HexaTappable: "HexaTappable\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignOutLink_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SignedInAs_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_CellShapeChange: "CellShapeChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_LanguageChange: "LanguageChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_MusicChange: "MusicChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_SettingsChange: "SettingsChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_SoundEffectsChange: "SoundEffectsChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SoundSwitches_TileSymbolsChange: "TileSymbolsChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaIcon: "HexaIcon\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaShadows: "HexaShadows\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaTappable: "HexaTappable\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SwitchRow_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_CosmeticCubit: "CosmeticCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_CosmeticState: "CosmeticState\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ThemeChips_ThemeCubit: "ThemeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TileSymbolChips_TileSymbolsChange: "TileSymbolsChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_SettingsScreen -> ref_SettingsScreen_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> ref_SettingsScreen_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> ref_SettingsScreen_HexaQuietLink: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> ref_SettingsScreen_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> ref_SettingsScreen_HexaTopBar: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> ref_SettingsScreen_HexaTopBarAction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> ref_SettingsScreen_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__Account: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__AvatarChips: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__CellShapeChips: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__LanguageChips: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__Section: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__SignInButton: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__SoundSwitches: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__ThemeChips: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsScreen -> c__TileSymbolChips: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> ref__Account_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> ref__Account_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> ref__Account_SignOutCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> ref__Account_SignOutState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> c__SignOutLink: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> c__SignedInAs: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Account -> ref__Account_failureText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_AvatarCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_CosmeticChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_CosmeticCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_CosmeticState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> ref__AvatarChips_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AvatarChips -> c__SaveFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_CellShapeChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_CellShapeChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> c__SaveFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CellShapeChips -> ref__CellShapeChips_cellShapeName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> ref__LanguageChips_AppLanguage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> ref__LanguageChips_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> ref__LanguageChips_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> ref__LanguageChips_LanguageChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> ref__LanguageChips_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> ref__LanguageChips_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LanguageChips -> c__SaveFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SaveFailure -> ref__SaveFailure_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SaveFailure -> ref__SaveFailure_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SaveFailure -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Section -> ref__Section_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Section -> ref__Section_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Section -> ref__Section_HexaShadows: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Section -> ref__Section_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Section -> ref__Section_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> ref__SignInButton_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> ref__SignInButton_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> ref__SignInButton_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> ref__SignInButton_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> ref__SignInButton_HexaTappable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> ref__SignInButton_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignInButton -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignOutLink -> ref__SignOutLink_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignOutLink -> ref__SignOutLink_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignOutLink -> ref__SignOutLink_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignOutLink -> ref__SignOutLink_HexaTappable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignOutLink -> ref__SignOutLink_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignOutLink -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignedInAs -> ref__SignedInAs_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SignedInAs -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_CellShapeChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _isAboutSound"; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_LanguageChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _isAboutSound"; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_MusicChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _isAboutSound"; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_SettingsChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _isAboutSound"; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_SoundEffectsChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _isAboutSound"; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> ref__SoundSwitches_TileSymbolsChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _isAboutSound"; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> c__SaveFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SoundSwitches -> c__SwitchRow: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaIcon: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaShadows: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaTappable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SwitchRow -> ref__SwitchRow_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_CosmeticChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_CosmeticCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_CosmeticState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> ref__ThemeChips_ThemeCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ThemeChips -> c__SaveFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> c_SettingsKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> ref__TileSymbolChips_TileSymbolsChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TileSymbolChips -> c__SaveFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

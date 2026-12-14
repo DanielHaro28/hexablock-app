@@ -1,0 +1,247 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › tablero y navegación › tablero y topologías" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_AnchoredDraggable: "AnchoredDraggable<T extends Object>\nDraggable<T>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AnchoredDraggable(dragOf, data, feedback, child, childWhenDragging?, onDragEnd?, key?)": ""
+    "+dragOf": "PieceDrag<Object> Function()"
+    "+get feedbackOffset": "Offset"
+  }
+  c_BoardDragContext: "BoardDragContext<C extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+BoardDragContext(layout: TopologyLayout<C>, anchorOf: C Function(Iterable<C>))": ""
+    "+layout": "TopologyLayout<C>"
+    "+anchorOf": "C Function(Iterable<C>)"
+    "+board": "BoardGeometry<C>?"
+    "+dragOf(cells: Iterable<C>)": "PieceDrag<C>"
+  }
+  c_BoardGeometry: "BoardGeometry<C extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-BoardGeometry._(_layout: TopologyLayout<C>, _cells: Set<C>, scale: double, _origin: Offset, verticalScale: double)": ""
+    "+factory BoardGeometry.fit(layout: TopologyLayout<C>, cells: Iterable<C>, size: Size, verticalScale?: double)": ""
+    "+factory BoardGeometry.atScale(layout: TopologyLayout<C>, cells: Iterable<C>, scale: double, verticalScale?: double)": ""
+    "-_layout": "TopologyLayout<C>"
+    "-_cells": "Set<C>"
+    "-_origin": "Offset"
+    "-_sortedCells": "List<C>?"
+    "+scale": "double"
+    "+verticalScale": "double"
+    "+get bounds": "Rect"
+    "+centerOf(cell: C)": "Offset"
+    "+polygonOf(cell: C, gap?: double)": "List<Offset>"
+    "+outlineOf(cell: C, gap?: double)": "Path"
+    "+sortedByDepth(cells: Iterable<C>)": "List<C>"
+    "-_sortByDepth(cells: Iterable<C>)": "List<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+cellAt(point: Offset)": "C?"
+    "-_toScreen(point: Offset)": "Offset"
+    "-static _extentOf<C extends Object>(layout: TopologyLayout<C>, cells: Set<C>)": "Rect"
+  }
+  c_BoardPreview: "BoardPreview<C extends Object, TCell extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+BoardPreview(cells: Iterable<C>, content: TCell, valid: bool)": ""
+    "+cells": "Set<C>"
+    "+content": "TCell"
+    "+valid": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_BoardSurface: "BoardSurface<C extends Object, TCell extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-BoardSurface._(cells: List<C>, _contents: Map<C, TCell?>)": ""
+    "+factory BoardSurface.fromEntries(cells: Iterable<C>, contentOf: TCell? Function(C))": ""
+    "+static fromViewModel<TCell extends Object>(board: BoardViewModel<TCell>)": "BoardSurface<String, TCell>"
+    "+cells": "List<C>"
+    "-_contents": "Map<C, TCell?>"
+    "+cell(coord: C)": "TCell?"
+    "+operator ==(other: Object)": "bool"
+    "-_sameContents(other: BoardSurface<C, TCell>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_BoardView: "BoardView<C extends Object, TCell extends Object>\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+BoardView(board, layout, painter, onCellTap?, preview?, decorate?, hiddenCells?, overlayPainter?, verticalScale?, key?)": ""
+    "+board": "BoardSurface<C, TCell>"
+    "+layout": "TopologyLayout<C>"
+    "+painter": "CellPainter<TCell>"
+    "+onCellTap": "void Function(C)?"
+    "+preview": "BoardPreview<C, TCell>?"
+    "+decorate": "Widget Function(BoardGeometry<C>, Widget)?"
+    "+hiddenCells": "Set<C>"
+    "+overlayPainter": "CustomPainter? Function(BoardGeometry<C>)?"
+    "+verticalScale": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_CellPainter: "«abstract» CellPainter<TCell extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+CellPainter()": ""
+    "+abstract paintCell(canvas: Canvas, outline: Path, content: TCell?)": "void"
+    "+paintPolygon(canvas: Canvas, polygon: List<Offset>, outline: Path, content: TCell?)": "void"
+  }
+  c_CellsPainter: "CellsPainter<C extends Object, TCell extends Object>\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+CellsPainter(cells: Iterable<C>, geometry: BoardGeometry<C>, contentOf: TCell? Function(C), painter: CellPainter<TCell>, hiddenCells?: Set<C>)": ""
+    "+cells": "Iterable<C>"
+    "+geometry": "BoardGeometry<C>"
+    "+contentOf": "TCell? Function(C)"
+    "+painter": "CellPainter<TCell>"
+    "+hiddenCells": "Set<C>"
+    "+static const gap": "double"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(oldDelegate: CellsPainter<C, TCell>)": "bool"
+  }
+  c_HexLayout: "HexLayout\nTopologyLayout<HexCoord>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexLayout()": ""
+    "-static _sqrt3": "double"
+    "-static _corners": "List<Offset>"
+    "+centerOf(cell: HexCoord)": "Offset"
+    "+cornersOf(cell: HexCoord)": "List<Offset>"
+    "+cellAt(point: Offset)": "HexCoord"
+    "-static _round(q: double, r: double)": "HexCoord"
+  }
+  c_KeyedTopologyLayout: "KeyedTopologyLayout<C extends Coord>\nTopologyLayout<String>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+KeyedTopologyLayout(_inner: TopologyLayout<C>, _codec: CoordKeyCodec<C>)": ""
+    "-_inner": "TopologyLayout<C>"
+    "-_codec": "CoordKeyCodec<C>"
+    "+centerOf(cell: String)": "Offset"
+    "+cornersOf(cell: String)": "List<Offset>"
+    "+cellAt(point: Offset)": "String"
+  }
+  c_PieceDrag: "PieceDrag<C extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+factory PieceDrag(layout: TopologyLayout<C>, cells: Iterable<C>, anchorCell: C, scale: double)": ""
+    "-PieceDrag._(geometry: BoardGeometry<C>, size: Size, anchorCenter: Offset, grip: Offset)": ""
+    "+geometry": "BoardGeometry<C>"
+    "+size": "Size"
+    "+anchorCenter": "Offset"
+    "+grip": "Offset"
+  }
+  c_PreviewPainter: "PreviewPainter<C extends Object, TCell extends Object>\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PreviewPainter(preview: BoardPreview<C, TCell>, geometry: BoardGeometry<C>, painter: CellPainter<TCell>)": ""
+    "+preview": "BoardPreview<C, TCell>"
+    "+geometry": "BoardGeometry<C>"
+    "+painter": "CellPainter<TCell>"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(oldDelegate: PreviewPainter<C, TCell>)": "bool"
+  }
+  c_ShapeView: "ShapeView<C extends Object, TCell extends Object>\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ShapeView(cells: Iterable<C>, content: TCell, layout: TopologyLayout<C>, painter: CellPainter<TCell>, verticalScale?: double, key?: Key?)": ""
+    "+cells": "Iterable<C>"
+    "+content": "TCell"
+    "+layout": "TopologyLayout<C>"
+    "+painter": "CellPainter<TCell>"
+    "+verticalScale": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_TileSymbol: "«enum» TileSymbol" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+circle": ""
+    "+drop": ""
+    "+star": ""
+    "+triangle": ""
+    "+leaf": ""
+    "+rhombus": ""
+    "+square": ""
+    "+flower": ""
+  }
+  c_TileSymbolPainter: "TileSymbolPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+TileSymbolPainter(visible: bool)": ""
+    "+visible": "bool"
+    "-static const _starInner": "double"
+    "-static const _points": "int"
+    "-static const _petalOrbit": "double"
+    "-static const _petalRadius": "double"
+    "-static const _flowerEye": "double"
+    "-static const _squareSide": "double"
+    "-static const _squareCorner": "double"
+    "-static const _rhombusWidth": "double"
+    "+static symbolOf(colorName: String)": "TileSymbol?"
+    "+static centroidOf(polygon: List<Offset>)": "Offset"
+    "+paint(canvas: Canvas, center: Offset, size: double, colorName: String, ink: Color)": "void"
+    "+paintOnCell(canvas: Canvas, outline: Path, center: Offset, colorName: String, ink: Color)": "void"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "-static _pathOf(symbol: TileSymbol, c: Offset, r: double)": "Path"
+  }
+  c_TileSymbolScope: "TileSymbolScope\nInheritedWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+TileSymbolScope(visible: bool, child: Widget, key?: Key?)": ""
+    "+visible": "bool"
+    "+static painterOf(context: BuildContext)": "TileSymbolPainter"
+    "+updateShouldNotify(oldWidget: TileSymbolScope)": "bool"
+  }
+  c_TopologyLayout: "«interface» TopologyLayout<C extends Object>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract centerOf(cell: C)": "Offset"
+    "+abstract cornersOf(cell: C)": "List<Offset>"
+    "+abstract cellAt(point: Offset)": "C"
+  }
+  ref_BoardDragContext_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_BoardSurface_BoardCellViewModel: "BoardCellViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_BoardSurface_BoardViewModel: "BoardViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexLayout_HexCoord: "HexCoord\nDominio · hexa_topologies" { link: "../01-domain/topologies-hex.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_KeyedTopologyLayout_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_KeyedTopologyLayout_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PieceDrag_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PreviewPainter_AppColors: "AppColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TileSymbolPainter_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AnchoredDraggable -> c_PieceDrag: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow } }
+  c_BoardDragContext -> ref_BoardDragContext_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardDragContext -> c_BoardGeometry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_BoardDragContext -> c_PieceDrag: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardDragContext -> c_TopologyLayout: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_BoardGeometry -> c_TopologyLayout: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_BoardSurface -> ref_BoardSurface_BoardCellViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardSurface -> ref_BoardSurface_BoardViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardView -> c_BoardGeometry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardView -> c_BoardPreview: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_BoardView -> c_BoardSurface: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_BoardView -> c_CellPainter: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_BoardView -> c_CellsPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardView -> c_PreviewPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_BoardView -> c_TopologyLayout: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_CellsPainter -> c_BoardGeometry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_CellsPainter -> c_CellPainter: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexLayout -> ref_HexLayout_HexCoord: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexLayout -> c_TopologyLayout: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_KeyedTopologyLayout -> ref_KeyedTopologyLayout_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_KeyedTopologyLayout -> ref_KeyedTopologyLayout_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_KeyedTopologyLayout -> c_TopologyLayout: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PieceDrag -> ref_PieceDrag_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PieceDrag -> c_BoardGeometry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PieceDrag -> c_TopologyLayout: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PreviewPainter -> ref_PreviewPainter_AppColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PreviewPainter -> c_BoardGeometry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PreviewPainter -> c_BoardPreview: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PreviewPainter -> c_CellPainter: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PreviewPainter -> c_CellsPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShapeView -> c_BoardGeometry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShapeView -> c_CellPainter: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShapeView -> c_CellsPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShapeView -> c_TopologyLayout: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TileSymbolPainter -> ref_TileSymbolPainter_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TileSymbolPainter -> c_TileSymbol: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TileSymbolScope -> c_TileSymbolPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

@@ -8,7 +8,7 @@
 | Parte de | `ARQ-01-APP-GENERAL.md` (dónde vive cada pieza) y `ARQ-02-MOTOR.md` (cómo es el motor por dentro) |
 | Fija | Forma de los casos de uso, manejo de errores, firmas de casos de uso y puertos, adaptadores, aspectos AOP y su orden, *composition root*, mapa completo de patrones y ejemplos de SOLID |
 | No fija | Tablas de Drift (`ARQ-04-APP-DATOS.md`), JSON de niveles y `openapi.yaml` (`docs/contracts/`), ambos del Paso 5 |
-| Diagramas | `docs/diagrams/clases*.puml` (PlantUML: general y tres de detalle, D-76), `capas.mmd` y `extensibilidad.mmd` (Mermaid) |
+| Diagramas | `docs/diagrams/d2/` (D2, D-297): arquitectura, vista y detalle UML de cada capa, modelo de datos, extensibilidad y visor (§9) |
 
 > Los esbozos de Dart siguen sin compilar (no hay SDK en la planificación); se validan en el *spike* de TEC-01, junto con los de `ARQ-02-MOTOR.md`. El código va en inglés.
 
@@ -374,18 +374,21 @@ Total: 4 creacionales, 6 estructurales y 8 de comportamiento. RNF-09 pide al men
 | **I**, segregación de interfaces | `IUndoable`, `ITimed`, `IRandomSeeded` e `ILevelBased` separadas; Hexa Lines no recibe `IUndoable` (D-33). `UndoHistory` solo ve `UndoableEngine`, no todo el motor. `ApplyMoveUseCase`, `UsePowerUseCase`, `PurchaseItemUseCase` y los de tema y avatar solo ven `IWalletReader` (`forProfile`), no `GetWalletUseCase` y sus siete puertos (#370) | Nadie depende de métodos que no usa |
 | **D**, inversión de dependencias | `ApplyMoveUseCase` depende de `ISavedGameRepository` (capa 2), que implementa `LocalSavedGameRepository` (capa 3) sobre `SavedGameStorage` (`SavedGameStore`, capa 4, D-292); el dominio define `IMonotonicClock` y la plataforma lo implementa | Las dependencias apuntan hacia el núcleo (§3.4) |
 
-## 9. Diagramas (D-43)
+## 9. Diagramas (D-43, D-297)
 
-| Diagrama | Fuente editable | Imagen para el README | Cómo se genera |
+Todos están en `docs/diagrams/d2/` y en D2 0.11.0 (D-297, que reemplaza la herramienta de D-43 y D-76 y conserva la notación UML de P-11). Salvo el de extensibilidad, se generan desde el código: `model.dart` extrae con el analizador de Dart las clases, sus miembros y sus relaciones, y `render.py` escribe las fuentes D2, el índice de referencias y el visor. `render.sh` hace los dos pasos y `render.sh --check` comprueba que estén al día (README, «Documentation»).
+
+| Diagrama | Fuente | Imagen | Contenido |
 |---|---|---|---|
-| Clases, general (notación UML de plantilla, §4.1) | `docs/diagrams/clases.puml` | `docs/diagrams/clases.png` | DanielHaro28, con la extensión de PlantUML de VS Code (exportar a PNG) |
-| Clases, detalle del motor | `docs/diagrams/clases-motor.puml` | `docs/diagrams/clases-motor.png` | Igual |
-| Clases, detalle de las variantes | `docs/diagrams/clases-variantes.puml` | `docs/diagrams/clases-variantes.png` | Igual |
-| Clases, detalle de aplicación y adaptadores | `docs/diagrams/clases-aplicacion.puml` | `docs/diagrams/clases-aplicacion.png` | Igual |
-| Capas Clean (§4.2) | `docs/diagrams/capas.mmd` | `docs/diagrams/capas.png` | Generada con Mermaid al escribirlo |
-| Extensibilidad (§4.3) | `docs/diagrams/extensibilidad.mmd` | `docs/diagrams/extensibilidad.png` | Generada con Mermaid al escribirlo |
+| Arquitectura (§4.2) | `model.dart` + `render.py` + `rings.py` | `architecture.svg` | Cuatro anillos, una caja por clase o puerto, un sector por funcionalidad, flechas «usa» y las integraciones externas |
+| Clases, vista de cada capa (§4.1) | `01-domain.d2` a `04-frameworks.d2` (generadas) | `01-domain.svg` a `04-frameworks.svg` | Módulos, partes con su número de clases y relaciones entre módulos; cada parte abre su detalle |
+| Clases, detalle de cada parte | `<capa>/<parte>.d2` (generadas) | `<capa>/<parte>.svg` | Notación UML completa: miembros con tipo, visibilidad y genéricos; asociación con multiplicidad, dependencia, herencia, implementación, agregación y composición; recuadros grises para las clases de otras partes |
+| Modelo de datos (ARQ-04) | `datos.d2` (generada desde `app_database.dart`) | `datos.svg` | Las ocho tablas de Drift, sus claves y sus claves foráneas |
+| Extensibilidad (§4.3) | `extensibility.d2` (a mano) | `extensibility.svg` | Puntos de extensión del motor, variantes, figuras y pasos de una 5ª variante |
+| Referencias entre capas | `render.py` | `dependencies.md` | Cada declaración y lo que usa de otras capas |
+| Visor | `viewer.template.html` | `index.html` | Busca una clase, la ubica en la arquitectura o en su capa y muestra sus miembros y relaciones, sin red |
 
-El general muestra las 4 capas y las interfaces por las que se comunican; los de detalle repiten esas interfaces solo con su nombre (marcadas «motor») para que se pueda seguir de uno a otro (D-76). Cuando el código exista, los nombres se revisan contra las clases reales.
+Los rombos necesitan una prueba de propiedad que el código no dice: `render.py` lista los pares revisados y falla si un campo del dueño ya no guarda la parte. También falla si una declaración no tiene parte, si un caso de uso no tiene sector en la arquitectura o si un archivo pasa de 1 MB (D-73).
 
 ## 10. Decisiones de este documento
 

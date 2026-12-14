@@ -1,0 +1,388 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_engine › partida, fases y reglas" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_AcceptedMove: "AcceptedMove<C extends Coord, TState>\nMoveResult<C, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+AcceptedMove(state: TState, events: List<GameEvent<C>>, outcome: GameOutcome)": ""
+    "+state": "TState"
+    "+outcome": "GameOutcome"
+  }
+  c_Defeat: "Defeat\nGameOutcome" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Defeat(canRescue?: bool)": ""
+    "+canRescue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GameEngine: "GameEngine<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>\nUndoableEngine<TMove, TState>, TimedEngine" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GameEngine(_rules: IGameRules<C, TCell, TMove, TState>, initialState: TState, powers?: IPowerCapable<TState, TMove>?)": ""
+    "+GameEngine.paused(_rules: IGameRules<C, TCell, TMove, TState>, savedState: TState, powers?: IPowerCapable<TState, TMove>?, inRescue?: bool)": ""
+    "+powers": "IPowerCapable<TState, TMove>?"
+    "-_rules": "IGameRules<C, TCell, TMove, TState>"
+    "-_sync": "StreamController<GameEvent<C>>"
+    "-_async": "StreamController<GameEvent<C>>"
+    "-_committed": "StreamController<MoveCommand<TMove, TState>>"
+    "-_state": "TState"
+    "-_phase": "GamePhase"
+    "-_publishing": "bool"
+    "-_pendingTurn": "Completer<void>?"
+    "+get state": "TState"
+    "+get phase": "GamePhase"
+    "+get syncEvents": "Stream<GameEvent<C>>"
+    "+get events": "Stream<GameEvent<C>>"
+    "+get committedTurns": "Stream<MoveCommand<TMove, TState>>"
+    "+get isClosed": "bool"
+    "+submit(move: TMove)": "MoveResult<C, TState>"
+    "+submitWith<R>(move, work, canRescue?, shouldCommit?)": "Future<R>"
+    "-_play(move: TMove, power: PowerSpec?)": "TurnResult<C, TState>"
+    "-_rescueOptions(turn: PlayedTurn<C, TState>)": "List<PowerSpec>"
+    "-_accepted(turn: PlayedTurn<C, TState>, canRescue: bool)": "AcceptedMove<C, TState>"
+    "-_commit(move: TMove, turn: AcceptedMove<C, TState>, power: PowerSpec?)": "void"
+    "+check(move: TMove)": "RejectionReason?"
+    "+endRescue()": "void"
+    "+pause()": "void"
+    "+resume()": "void"
+    "+continuePlaying()": "void"
+    "+restore(snapshot: TState)": "void"
+    "+close()": "Future<void>"
+    "-_reject(reason: RejectionReason)": "RejectedMove<C, TState>"
+    "-_rejected(reason: RejectionReason)": "RejectedMove<C, TState>"
+    "-_moveTo(next: GamePhase)": "void"
+    "-_publish(events: List<GameEvent<C>>, committed?: MoveCommand<TMove, TState>?)": "void"
+    "-_checkUsable(operation: String)": "void"
+  }
+  c_GameEvent: "«abstract» GameEvent<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GameEvent()": ""
+  }
+  c_GameOutcome: "«sealed» GameOutcome" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GameOutcome()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameOverPhase: "GameOverPhase\nGamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GameOverPhase()": ""
+    "+toString()": "String"
+  }
+  c_GamePhase: "«sealed» GamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GamePhase()": ""
+    "+get acceptsMoves": "bool"
+    "+get acceptsOnlyRescuePowers": "bool"
+    "+onEndRescue()": "GamePhase"
+    "+get allowsUndo": "bool"
+    "+get countsActiveTime": "bool"
+    "+onTurnStarted()": "GamePhase"
+    "+onTurnFinished(outcome: GameOutcome)": "GamePhase"
+    "+onPause()": "GamePhase"
+    "+onResume()": "GamePhase"
+    "+onContinue()": "GamePhase"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameRules: "«abstract» GameRules<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>\nIGameRules<C, TCell, TMove, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GameRules()": ""
+    "+playTurn(state: TState, move: TMove)": "TurnResult<C, TState>"
+    "+abstract rejectionOf(state: TState, move: TMove)": "RejectionReason?"
+    "+isValid(state: TState, move: TMove)": "bool"
+    "+abstract apply(state: TState, move: TMove)": "Step<C, TState>"
+    "+resolve(state: TState)": "Step<C, TState>"
+    "+afterResolve(state: TState)": "Step<C, TState>"
+    "+evaluate(state: TState)": "GameOutcome"
+  }
+  c_GameState: "«interface» GameState<C extends Coord, TCell extends Object>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get board": "Board<C, TCell>"
+    "+abstract get score": "int"
+  }
+  c_IGameRules: "«interface» IGameRules<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract validMoves(state: TState)": "Iterable<TMove>"
+    "+abstract rejectionOf(state: TState, move: TMove)": "RejectionReason?"
+    "+abstract playTurn(state: TState, move: TMove)": "TurnResult<C, TState>"
+  }
+  c_InvalidMove: "InvalidMove\nRejectionReason" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+InvalidMove()": ""
+    "+toString()": "String"
+  }
+  c_MoveRejected: "MoveRejected<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MoveRejected(reason: RejectionReason)": ""
+    "+reason": "RejectionReason"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_MoveResult: "«sealed» MoveResult<C extends Coord, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MoveResult(events: List<GameEvent<C>>)": ""
+    "+events": "List<GameEvent<C>>"
+  }
+  c_NotAcceptingMoves: "NotAcceptingMoves\nRejectionReason" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "-NotAcceptingMoves._()": ""
+    "+toString()": "String"
+  }
+  c_Ongoing: "Ongoing\nGameOutcome" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Ongoing()": ""
+    "+toString()": "String"
+  }
+  c_PausedPhase: "PausedPhase\nGamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PausedPhase(inRescue?: bool)": ""
+    "+inRescue": "bool"
+    "+onResume()": "GamePhase"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PhaseChanged: "PhaseChanged<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PhaseChanged(from: GamePhase, to: GamePhase)": ""
+    "+from": "GamePhase"
+    "+to": "GamePhase"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PlayedTurn: "PlayedTurn<C extends Coord, TState>\nTurnResult<C, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PlayedTurn(state: TState, events: List<GameEvent<C>>, outcome: GameOutcome)": ""
+    "+events": "List<GameEvent<C>>"
+    "+outcome": "GameOutcome"
+  }
+  c_PlayingPhase: "PlayingPhase\nGamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PlayingPhase()": ""
+    "+get acceptsMoves": "bool"
+    "+get allowsUndo": "bool"
+    "+get countsActiveTime": "bool"
+    "+onTurnStarted()": "GamePhase"
+    "+onPause()": "GamePhase"
+    "+toString()": "String"
+  }
+  c_RejectedMove: "RejectedMove<C extends Coord, TState>\nMoveResult<C, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RejectedMove(reason: RejectionReason, events: List<GameEvent<C>>)": ""
+    "+reason": "RejectionReason"
+  }
+  c_RejectedTurn: "RejectedTurn<C extends Coord, TState>\nTurnResult<C, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RejectedTurn(state: TState, reason: RejectionReason)": ""
+    "+reason": "RejectionReason"
+  }
+  c_RejectionReason: "«abstract» RejectionReason" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RejectionReason()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_RescuePhase: "RescuePhase\nGamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RescuePhase()": ""
+    "+get acceptsMoves": "bool"
+    "+get acceptsOnlyRescuePowers": "bool"
+    "+onTurnStarted()": "GamePhase"
+    "+onEndRescue()": "GamePhase"
+    "+onPause()": "GamePhase"
+    "+toString()": "String"
+  }
+  c_ResolvingPhase: "ResolvingPhase\nGamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+ResolvingPhase()": ""
+    "+get countsActiveTime": "bool"
+    "+onTurnFinished(outcome: GameOutcome)": "GamePhase"
+    "+toString()": "String"
+  }
+  c_ScoreChanged: "ScoreChanged<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+ScoreChanged(from: int, to: int)": ""
+    "+from": "int"
+    "+to": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StateRestored: "StateRestored<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StateRestored()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Step: "Step<C extends Coord, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Step(state: TState, events?: List<GameEvent<C>>)": ""
+    "+state": "TState"
+    "+events": "List<GameEvent<C>>"
+  }
+  c_TurnResult: "«sealed» TurnResult<C extends Coord, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TurnResult(state: TState)": ""
+    "+state": "TState"
+  }
+  c_Victory: "Victory\nGameOutcome" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Victory(canContinue?: bool)": ""
+    "+canContinue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_VictoryPhase: "VictoryPhase\nGamePhase" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+VictoryPhase(canContinue: bool)": ""
+    "+canContinue": "bool"
+    "+onContinue()": "GamePhase"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  ref_AcceptedMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEngine_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEngine_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEngine_MoveCommand: "MoveCommand\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEngine_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEngine_TimedEngine: "TimedEngine\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEngine_UndoableEngine: "UndoableEngine\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEvent_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameRules_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameState_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameState_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IGameRules_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveRejected_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveResult_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PhaseChanged_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlayedTurn_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RejectedMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RejectedTurn_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ScoreChanged_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StateRestored_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Step_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TurnResult_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AcceptedMove -> ref_AcceptedMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AcceptedMove -> c_GameEvent: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AcceptedMove -> c_GameOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AcceptedMove -> c_MoveResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Defeat -> c_GameOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameEngine -> c_AcceptedMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> ref_GameEngine_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_Defeat: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameEngine -> c_GameOverPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameEngine -> c_GameState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_IGameRules: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameEngine -> ref_GameEngine_IPowerCapable: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameEngine -> ref_GameEngine_MoveCommand: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameEngine -> c_MoveRejected: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_MoveResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_NotAcceptingMoves: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_PausedPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_PhaseChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_PlayedTurn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_PlayingPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> ref_GameEngine_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_RejectedMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_RejectedTurn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_RejectionReason: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_ScoreChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> c_StateRestored: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> ref_GameEngine_TimedEngine: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameEngine -> c_TurnResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEngine -> ref_GameEngine_UndoableEngine: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameEvent -> ref_GameEvent_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameOverPhase -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GamePhase -> c_GameOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> ref_GameRules_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_Defeat: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_GameOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_GameState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_IGameRules: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameRules -> c_Ongoing: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_PlayedTurn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_RejectedTurn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_RejectionReason: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_Step: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRules -> c_TurnResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameState -> ref_GameState_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameState -> ref_GameState_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IGameRules -> ref_IGameRules_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IGameRules -> c_GameState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IGameRules -> c_RejectionReason: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IGameRules -> c_TurnResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_InvalidMove -> c_RejectionReason: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveRejected -> ref_MoveRejected_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveRejected -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveRejected -> c_RejectionReason: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MoveResult -> ref_MoveResult_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveResult -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_NotAcceptingMoves -> c_RejectionReason: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Ongoing -> c_GameOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PausedPhase -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PausedPhase -> c_PlayingPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PausedPhase -> c_RescuePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PhaseChanged -> ref_PhaseChanged_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PhaseChanged -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PhaseChanged -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlayedTurn -> ref_PlayedTurn_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlayedTurn -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_PlayedTurn -> c_GameOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlayedTurn -> c_TurnResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PlayingPhase -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PlayingPhase -> c_PausedPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlayingPhase -> c_ResolvingPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RejectedMove -> ref_RejectedMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RejectedMove -> c_GameEvent: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RejectedMove -> c_MoveResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RejectedMove <-> c_RejectionReason: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RejectedTurn -> ref_RejectedTurn_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RejectedTurn <-> c_RejectionReason: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RejectedTurn -> c_TurnResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RescuePhase -> c_GameOverPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescuePhase -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RescuePhase -> c_PausedPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescuePhase -> c_ResolvingPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_Defeat: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_GameOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_GameOverPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ResolvingPhase -> c_Ongoing: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_PlayingPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_RescuePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_Victory: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ResolvingPhase -> c_VictoryPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ScoreChanged -> ref_ScoreChanged_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ScoreChanged -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StateRestored -> ref_StateRestored_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StateRestored -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Step -> ref_Step_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Step -> c_GameEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_TurnResult -> ref_TurnResult_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Victory -> c_GameOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VictoryPhase -> c_GamePhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VictoryPhase -> c_PlayingPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

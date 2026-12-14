@@ -1,0 +1,223 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación › tienda, billetera y ranking" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_LeaderboardContent: "«sealed» LeaderboardContent" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardContent()": ""
+  }
+  c_LeaderboardCubit: "LeaderboardCubit\nCubit<LeaderboardState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardCubit(topologyId, initialGameId, gamesWithLevels, getLeaderboard, loadLevels)": ""
+    "-_topologyId": "String"
+    "-_gamesWithLevels": "Set<String>"
+    "-_getLeaderboard": "ICommandService<LeaderboardQuery, LeaderboardPage>"
+    "-_loadLevels": "ICommandService<GameKey, List<LevelSummary>>"
+    "-_request": "int"
+    "+load()": "Future<void>"
+    "+selectGame(gameId: String)": "Future<void>"
+    "+selectLevel(levelId: String?)": "Future<void>"
+    "-_show(gameId: String, levelId: String?, known: List<LevelDefinition>)": "Future<void>"
+  }
+  c_LeaderboardLoading: "LeaderboardLoading\nLeaderboardContent" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardLoading()": ""
+  }
+  c_LeaderboardNotShown: "LeaderboardNotShown\nLeaderboardContent" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardNotShown(failure: AppFailure)": ""
+    "+failure": "AppFailure"
+  }
+  c_LeaderboardShown: "LeaderboardShown\nLeaderboardContent" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardShown(page: LeaderboardPage)": ""
+    "+page": "LeaderboardPage"
+  }
+  c_LeaderboardState: "LeaderboardState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardState(gameId: String, levelId?: String?, levels?: List<LevelDefinition>, content?: LeaderboardContent)": ""
+    "+gameId": "String"
+    "+levelId": "String?"
+    "+levels": "List<LevelDefinition>"
+    "+content": "LeaderboardContent"
+  }
+  c_ShopCubit: "ShopCubit\nCubit<ShopState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopCubit(_catalog: IShopCatalog, _getWallet: ICommandService<(), Wallet>, _purchase: ICommandService<PurchaseItem, Wallet>)": ""
+    "-_catalog": "IShopCatalog"
+    "-_getWallet": "ICommandService<(), Wallet>"
+    "-_purchase": "ICommandService<PurchaseItem, Wallet>"
+    "+load()": "Future<void>"
+    "+buy(itemId: String)": "Future<void>"
+    "-_show(wallet: Wallet, rejected?: ShopRejection?)": "Future<void>"
+  }
+  c_ShopEntry: "ShopEntry" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopEntry(item: ShopItem, units: int, affordable: bool)": ""
+    "+item": "ShopItem"
+    "+units": "int"
+    "+affordable": "bool"
+    "+get owned": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_ShopLoading: "ShopLoading\nShopState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopLoading()": ""
+  }
+  c_ShopReady: "ShopReady\nShopState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopReady(entries: List<ShopEntry>, balance: int, rejected?: ShopRejection?)": ""
+    "+entries": "List<ShopEntry>"
+    "+balance": "int"
+    "+rejected": "ShopRejection?"
+    "+operator ==(other: Object)": "bool"
+    "-_same(others: List<ShopEntry>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_ShopRejection: "«enum» ShopRejection" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+retired": ""
+    "+unknown": ""
+    "+alreadyOwned": ""
+    "+cannotPay": ""
+    "+failed": ""
+  }
+  c_ShopState: "«sealed» ShopState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopState()": ""
+  }
+  c_ShopUnavailable: "ShopUnavailable\nShopState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopUnavailable()": ""
+  }
+  c_WalletCubit: "WalletCubit\nCubit<WalletState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+WalletCubit(_getWallet: ICommandService<(), Wallet>)": ""
+    "-_getWallet": "ICommandService<(), Wallet>"
+    "-_asked": "int"
+    "+load()": "Future<void>"
+  }
+  c_WalletLoading: "WalletLoading\nWalletState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+WalletLoading()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_WalletReady: "WalletReady\nWalletState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+WalletReady(balance: int, wallet?: Wallet?)": ""
+    "+wallet": "Wallet?"
+    "+balance": "int"
+    "+get isNegative": "bool"
+    "+operator ==(other: Object)": "bool"
+    "-static _sameUnits(one: Map<String, int>?, other: Map<String, int>?)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_WalletState: "«sealed» WalletState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+WalletState()": ""
+  }
+  c_WalletUnknown: "WalletUnknown\nWalletState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+WalletUnknown()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  ref_LeaderboardCubit_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_LevelSummary: "LevelSummary\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardNotShown_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardShown_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardState_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_PurchaseItem: "PurchaseItem\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_PurchaseItemUseCase: "PurchaseItemUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_ShopCatalog: "ShopCatalog\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCubit_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopEntry_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletCubit_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletReady_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_GameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardCubit -> c_LeaderboardNotShown: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_LeaderboardPage: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_LeaderboardQuery: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardCubit -> c_LeaderboardShown: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCubit -> c_LeaderboardState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_LevelSummary: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LeaderboardCubit -> ref_LeaderboardCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardLoading -> c_LeaderboardContent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardNotShown -> ref_LeaderboardNotShown_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardNotShown -> c_LeaderboardContent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardShown -> c_LeaderboardContent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardShown -> ref_LeaderboardShown_LeaderboardPage: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardState <-> c_LeaderboardContent: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardState -> c_LeaderboardLoading: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardState -> ref_LeaderboardState_LevelDefinition: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_ShopCubit -> ref_ShopCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShopCubit -> ref_ShopCubit_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShopCubit -> ref_ShopCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> ref_ShopCubit_PurchaseItem: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShopCubit -> ref_ShopCubit_PurchaseItemUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> ref_ShopCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> ref_ShopCubit_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> ref_ShopCubit_ShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> c_ShopEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> ref_ShopCubit_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> c_ShopLoading: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> c_ShopReady: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> c_ShopRejection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> c_ShopState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ShopCubit -> c_ShopUnavailable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCubit -> ref_ShopCubit_Wallet: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShopEntry -> ref_ShopEntry_ShopItem: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShopLoading -> c_ShopState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ShopReady <-> c_ShopEntry: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_ShopReady -> c_ShopRejection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_ShopReady -> c_ShopState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ShopUnavailable -> c_ShopState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_WalletCubit -> ref_WalletCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_WalletCubit -> ref_WalletCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletCubit -> ref_WalletCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletCubit -> ref_WalletCubit_Wallet: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_WalletCubit -> c_WalletLoading: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletCubit -> c_WalletReady: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletCubit -> c_WalletState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_WalletCubit -> c_WalletUnknown: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletLoading -> c_WalletState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_WalletReady -> ref_WalletReady_Wallet: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_WalletReady -> c_WalletState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_WalletUnknown -> c_WalletState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

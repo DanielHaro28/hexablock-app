@@ -1,0 +1,176 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › pantalla de partida › finales y salidas" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_DefeatSheet: "DefeatSheet\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DefeatSheet(title: String, sections: List<SheetSection>, retryText: String, onRetry: void Function(), notice?: String?, key?: Key?)": ""
+    "+title": "String"
+    "+sections": "List<SheetSection>"
+    "+retryText": "String"
+    "+onRetry": "void Function()"
+    "+notice": "String?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_GameEndings: "GameEndings<TState>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+GameEndings(victoryTitleOf?, victorySectionsOf?, defeatTitleOf?, defeatSectionsOf?)": ""
+    "+victoryTitleOf": "String Function(SheetData<TState>)?"
+    "+victorySectionsOf": "List<SheetSection> Function(SheetData<TState>)?"
+    "+defeatTitleOf": "String Function(SheetData<TState>)?"
+    "+defeatSectionsOf": "List<SheetSection> Function(SheetData<TState>)?"
+  }
+  c_GameExits: "GameExits\nInheritedWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+GameExits(child, forLevel?, toNextLevel?, toLevels?, toRetryLevel?, toMenu?, toSignIn?, toShop?, isLastLevel?, key?)": ""
+    "+forLevel": "Widget Function(String, Widget)?"
+    "+toNextLevel": "void Function()?"
+    "+toLevels": "void Function()?"
+    "+toRetryLevel": "void Function()?"
+    "+toMenu": "void Function()?"
+    "+toSignIn": "Future<void> Function()?"
+    "+toShop": "Future<void> Function()?"
+    "+isLastLevel": "bool"
+    "+static maybeOf(context: BuildContext)": "GameExits?"
+    "+updateShouldNotify(oldWidget: GameExits)": "bool"
+  }
+  c_LevelExitsScope: "LevelExitsScope\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+LevelExitsScope(navigator: AppNavigator, hasLevelSelection: bool, gameId: String, levelId: String, child: Widget, key?: Key?)": ""
+    "+navigator": "AppNavigator"
+    "+hasLevelSelection": "bool"
+    "+gameId": "String"
+    "+levelId": "String"
+    "+child": "Widget"
+    "+createState()": "State<LevelExitsScope>"
+  }
+  c_RescueSheet: "RescueSheet\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+RescueSheet(powers, usesLeft, maxUses, onPower, onFinish, balance?, notice?, onShop?, key?)": ""
+    "+powers": "List<PowerChoice>"
+    "+usesLeft": "int"
+    "+maxUses": "int"
+    "+onPower": "void Function(String)"
+    "+onFinish": "void Function()"
+    "+balance": "int?"
+    "+notice": "String?"
+    "+onShop": "void Function()?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetData: "SheetData<TState>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetData(context, texts, state, score, accent, record, newRecord?, time?, bestAttempt?)": ""
+    "+context": "BuildContext"
+    "+texts": "AppLocalizations"
+    "+state": "TState"
+    "+score": "int"
+    "+accent": "Color"
+    "+record": "int?"
+    "+newRecord": "bool"
+    "+time": "Duration?"
+    "+bestAttempt": "LevelAttempt?"
+  }
+  c__LevelExitsScopeState: "_LevelExitsScopeState\nState<LevelExitsScope>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_leaving": "bool"
+    "-_leave(go: void Function(BuildContext))": "void"
+    "-_back()": "Future<void>"
+    "-_open(levelId: String)": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_scoreStatsOf: "«function» scoreStatsOf" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+scoreStatsOf(data: SheetData<Object?>)": "SheetStats"
+  }
+  ref_DefeatSheet_AbiPose: "AbiPose\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DefeatSheet_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DefeatSheet_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DefeatSheet_HexaQuietLink: "HexaQuietLink\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DefeatSheet_HexaSheetDialog: "HexaSheetDialog\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DefeatSheet_SheetSection: "SheetSection\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameEndings_SheetSection: "SheetSection\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelExitsScope_AppNavigator: "AppNavigator\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_AbiPose: "AbiPose\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_HexaPillVariant: "HexaPillVariant\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_HexaPowerBar: "HexaPowerBar\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_HexaSheetDialog: "HexaSheetDialog\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_PowerChoice: "PowerChoice\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_SheetBody: "SheetBody\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RescueSheet_SheetControls: "SheetControls\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetData_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_AccountRoute: "AccountRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_AppNavigator: "AppNavigator\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_GameRoute: "GameRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsCatalogError: "LevelExitsCatalogError\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsCubit: "LevelExitsCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsLastLevel: "LevelExitsLastLevel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsLevelMissing: "LevelExitsLevelMissing\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsLoading: "LevelExitsLoading\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsNextAvailable: "LevelExitsNextAvailable\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelExitsState: "LevelExitsState\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_LevelSelectRoute: "LevelSelectRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelExitsScopeState_ShopRoute: "ShopRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_scoreStatsOf_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_scoreStatsOf_SheetChip: "SheetChip\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_scoreStatsOf_SheetStat: "SheetStat\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_scoreStatsOf_SheetStats: "SheetStats\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_scoreStatsOf_scoreText: "scoreText\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_DefeatSheet -> ref_DefeatSheet_AbiPose: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DefeatSheet -> c_GameExits: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DefeatSheet -> ref_DefeatSheet_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DefeatSheet -> ref_DefeatSheet_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DefeatSheet -> ref_DefeatSheet_HexaQuietLink: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DefeatSheet -> ref_DefeatSheet_HexaSheetDialog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DefeatSheet -> ref_DefeatSheet_SheetSection: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameEndings -> c_SheetData: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameEndings -> ref_GameEndings_SheetSection: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow } }
+  c_LevelExitsScope -> ref_LevelExitsScope_AppNavigator: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelExitsScope -> c__LevelExitsScopeState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_AbiPose: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_HexaPillVariant: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_HexaPowerBar: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_HexaSheetDialog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_PowerChoice: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_RescueSheet -> ref_RescueSheet_SheetBody: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueSheet -> ref_RescueSheet_SheetControls: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetData -> ref_SheetData_LevelAttempt: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_AccountRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_AppNavigator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> c_GameExits: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_GameRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsCatalogError: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsLastLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsLevelMissing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsLoading: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsNextAvailable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> c_LevelExitsScope: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelExitsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_LevelSelectRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelExitsScopeState -> ref__LevelExitsScopeState_ShopRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_scoreStatsOf -> ref_scoreStatsOf_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_scoreStatsOf -> ref_scoreStatsOf_SheetChip: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_scoreStatsOf -> c_SheetData: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_scoreStatsOf -> ref_scoreStatsOf_SheetStat: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_scoreStatsOf -> ref_scoreStatsOf_SheetStats: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_scoreStatsOf -> ref_scoreStatsOf_scoreText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

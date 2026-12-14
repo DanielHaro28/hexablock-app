@@ -1,0 +1,167 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › plataforma › audio" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_AppSounds: "«abstract» AppSounds" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const music": "SoundId"
+    "+static const click": "SoundId"
+    "+static const place": "SoundId"
+    "+static const pop": "SoundId"
+    "+static const victory": "SoundId"
+    "+static const defeat": "SoundId"
+  }
+  c_AudioDevice: "«interface» AudioDevice" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract loadEffect(sound: SoundId)": "Future<void>"
+    "+abstract playEffect(sound: SoundId)": "Future<void>"
+    "+abstract startMusic(music: SoundId)": "Future<void>"
+    "+abstract pauseMusic()": "Future<void>"
+    "+abstract resumeMusic()": "Future<void>"
+    "+abstract dispose()": "Future<void>"
+  }
+  c_AudioFacade: "AudioFacade" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AudioFacade(_device: AudioDevice, _logger: ILogger)": ""
+    "-_device": "AudioDevice"
+    "-_logger": "ILogger"
+    "-_effectsOn": "bool"
+    "-_musicOn": "bool"
+    "-_inForeground": "bool"
+    "-_musicStarted": "bool"
+    "-_musicPlaying": "bool"
+    "-_musicQueue": "Future<void>?"
+    "+preload(sounds: Iterable<SoundId>)": "Future<void>"
+    "+play(sound: SoundId)": "void"
+    "+apply(soundEffectsOn: bool, musicOn: bool)": "Future<void>"
+    "+setForeground(inForeground: bool)": "Future<void>"
+    "+unlock()": "Future<void>"
+    "+dispose()": "Future<void>"
+    "-_syncMusic()": "Future<void>"
+    "-_safely(task: Future<void> Function())": "Future<void>"
+  }
+  c_AudioScope: "AudioScope\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AudioScope(audio: AudioFacade, settings: SettingsCubit?, child: Widget, key?: Key?)": ""
+    "+audio": "AudioFacade"
+    "+settings": "SettingsCubit?"
+    "+child": "Widget"
+    "+static maybeOf(context: BuildContext)": "AudioFacade?"
+    "+createState()": "State<AudioScope>"
+  }
+  c_AudioplayersDevice: "AudioplayersDevice\nAudioDevice" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AudioplayersDevice()": ""
+    "-static const _voices": "int"
+    "-static const _assetPrefix": "String"
+    "-_pools": "Map<SoundId, Future<AudioPool>>"
+    "-_playing": "Map<SoundId, Queue<Future<void> Function()>>"
+    "-_starting": "Map<SoundId, Future<void>>"
+    "-_music": "AudioPlayer?"
+    "-_context": "Future<void>?"
+    "-_configured()": "Future<void>"
+    "-_poolOf(sound: SoundId)": "Future<AudioPool>"
+    "-_newPool(sound: SoundId)": "Future<AudioPool>"
+    "+loadEffect(sound: SoundId)": "Future<void>"
+    "+playEffect(sound: SoundId)": "Future<void>"
+    "+startMusic(music: SoundId)": "Future<void>"
+    "+pauseMusic()": "Future<void>"
+    "+resumeMusic()": "Future<void>"
+    "+dispose()": "Future<void>"
+    "-static _forgettingFailure<T>(work: Future<T>, forget: void Function())": "Future<T>"
+    "-static _sourceOf(sound: SoundId)": "AssetSource"
+  }
+  c_CommonEventSounds: "CommonEventSounds\nEventSounds<Object?>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+CommonEventSounds()": ""
+    "+soundOf(event: GameEventViewModel<Object?>)": "SoundId?"
+    "+get sounds": "Iterable<SoundId>"
+  }
+  c_EventSounds: "«interface» EventSounds<TEventVisual>\nSoundBundle" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract soundOf(event: GameEventViewModel<TEventVisual>)": "SoundId?"
+  }
+  c_SoundBundle: "«interface» SoundBundle" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract get sounds": "Iterable<SoundId>"
+  }
+  c_SoundId: "SoundId" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SoundId(asset: String)": ""
+    "+asset": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c__Audio: "_Audio\nInheritedWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Audio(audio: AudioFacade, child: Widget)": ""
+    "+audio": "AudioFacade"
+    "+updateShouldNotify(oldWidget: _Audio)": "bool"
+  }
+  c__AudioScopeState: "_AudioScopeState\nState<AudioScope>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_lifecycle": "AppLifecycleListener"
+    "-_settings": "StreamSubscription<SettingsState>?"
+    "+initState()": "void"
+    "-_apply(state: SettingsState)": "void"
+    "-_onLifecycle(state: AppLifecycleState)": "void"
+    "+dispose()": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  ref_AudioFacade_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AudioFacade_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AudioScope_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CommonEventSounds_GameEventViewModel: "GameEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CommonEventSounds_GameOverViewModel: "GameOverViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CommonEventSounds_PhaseChangedViewModel: "PhaseChangedViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CommonEventSounds_VictoryViewModel: "VictoryViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EventSounds_GameEventViewModel: "GameEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AudioScopeState_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__AudioScopeState_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AppSounds -> c_SoundId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioDevice -> c_SoundId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioFacade -> c_AppSounds: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioFacade -> c_AudioDevice: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AudioFacade -> ref_AudioFacade_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AudioFacade -> ref_AudioFacade_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioFacade -> c_SoundId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioScope <-> c_AudioFacade: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AudioScope -> ref_AudioScope_SettingsCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_AudioScope -> c__Audio: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioScope -> c__AudioScopeState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AudioplayersDevice -> c_AudioDevice: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AudioplayersDevice -> c_SoundId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_CommonEventSounds -> c_AppSounds: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CommonEventSounds -> c_EventSounds: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_CommonEventSounds -> ref_CommonEventSounds_GameEventViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CommonEventSounds -> ref_CommonEventSounds_GameOverViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CommonEventSounds -> ref_CommonEventSounds_PhaseChangedViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CommonEventSounds -> c_SoundId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CommonEventSounds -> ref_CommonEventSounds_VictoryViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EventSounds -> ref_EventSounds_GameEventViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EventSounds -> c_SoundBundle: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_EventSounds -> c_SoundId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SoundBundle -> c_SoundId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Audio -> c_AudioFacade: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__AudioScopeState -> c_AudioFacade: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AudioScopeState -> c_AudioScope: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__AudioScopeState -> ref__AudioScopeState_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__AudioScopeState -> ref__AudioScopeState_SettingsState: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__AudioScopeState -> c__Audio: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

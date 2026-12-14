@@ -1,0 +1,310 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › configuración › registro de dependencias" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_effectsOf: "«function» effectsOf" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+effectsOf(getIt: GetIt)": "Set<SoundId>"
+  }
+  c_registerDependencies: "«function» registerDependencies" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+registerDependencies(getIt, bundle, newSeed?, databaseExecutor?, clock?, logger?, preferences?, sessions?, levels?, baseUrl?, httpAdapter?, delay?, … +3)": "Future<void>"
+  }
+  ref_effectsOf_AppSounds: "AppSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_effectsOf_CommonEventSounds: "CommonEventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_effectsOf_SoundBundle: "SoundBundle\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_effectsOf_SoundId: "SoundId\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_effectsOf_VariantModule: "VariantModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_effectsOf_VariantRegistry: "VariantRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ActiveCellShape: "ActiveCellShape\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ApiClient: "ApiClient\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AppDatabase: "AppDatabase\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AppNavigator: "AppNavigator\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AspectChain: "AspectChain\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AssetEconomyConfig: "AssetEconomyConfig\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AssetShopCatalog: "AssetShopCatalog\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AudioDevice: "AudioDevice\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AudioFacade: "AudioFacade\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AudioplayersDevice: "AudioplayersDevice\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_CheckGuestProgress: "CheckGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ConnectivityAdapter: "ConnectivityAdapter\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_CosmeticCubit: "CosmeticCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_Credentials: "Credentials\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_DeviceStorage: "DeviceStorage\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_DioApiClient: "DioApiClient\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_DownloadLevelsUseCase: "DownloadLevelsUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_EconomyConfig: "EconomyConfig\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_FitConfigMapper: "FitConfigMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_FlutterSecureKeyValueStore: "FlutterSecureKeyValueStore\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ForgetAccountAfterLogout: "ForgetAccountAfterLogout\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ForgetRankingAfterProfileChange: "ForgetRankingAfterProfileChange\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GameWiring: "GameWiring\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetAvatarUseCase: "GetAvatarUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetCellShapeUseCase: "GetCellShapeUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetLeaderboardUseCase: "GetLeaderboardUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetSettingsUseCase: "GetSettingsUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetSignedInAccountUseCase: "GetSignedInAccountUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetThemeUseCase: "GetThemeUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GetWalletUseCase: "GetWalletUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GuardedSessionStore: "GuardedSessionStore\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_GuestImport: "GuestImport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HasGuestProgressUseCase: "HasGuestProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexCoord: "HexCoord\nDominio · hexa_topologies" { link: "../01-domain/topologies-hex.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexLayout: "HexLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexTopology: "HexTopology\nDominio · hexa_topologies" { link: "../01-domain/topologies-hex.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexaFitModule: "HexaFitModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexaLinesModule: "HexaLinesModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexaMergeModule: "HexaMergeModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HexaSortModule: "HexaSortModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HomeGame: "HomeGame\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HttpAuthGateway: "HttpAuthGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HttpLeaderboardGateway: "HttpLeaderboardGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HttpLevelGateway: "HttpLevelGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HttpProgressGateway: "HttpProgressGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_HttpWalletGateway: "HttpWalletGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IAuthGateway: "IAuthGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IConnectivity: "IConnectivity\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IDelay: "IDelay\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IEconomyConfig: "IEconomyConfig\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ILevelGateway: "ILevelGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ILevelRepository: "ILevelRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ILevelSource: "ILevelSource\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IMetrics: "IMetrics\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IProgressGateway: "IProgressGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ISavedGameIndex: "ISavedGameIndex\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ISpendLedgerRepository: "ISpendLedgerRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IThemeRepository: "IThemeRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IWalletGateway: "IWalletGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_IWalletSnapshotRepository: "IWalletSnapshotRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ImportGuestProgress: "ImportGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ImportGuestProgressUseCase: "ImportGuestProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LeaderboardCacheProxy: "LeaderboardCacheProxy\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelCatalogHandoff: "LevelCatalogHandoff\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelDownload: "LevelDownload\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelDownloadDescriber: "LevelDownloadDescriber\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelFamilyRegistry: "LevelFamilyRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelMapper: "LevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelSummary: "LevelSummary\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelValidatorRegistry: "LevelValidatorRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelVariantModule: "LevelVariantModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LevelsShown: "LevelsShown\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LocalSessionStore: "LocalSessionStore\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LocalSettingsRepository: "LocalSettingsRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LogMetrics: "LogMetrics\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LoginUseCase: "LoginUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_LogoutUseCase: "LogoutUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_MemoryLeaderboardCache: "MemoryLeaderboardCache\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_NetworkRetryPolicy: "NetworkRetryPolicy\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_NewAccount: "NewAccount\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_NextLevelQuery: "NextLevelQuery\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_NextLevelResolution: "NextLevelResolution\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_OfflineApiClient: "OfflineApiClient\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_OfflineConnectivity: "OfflineConnectivity\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_PlatformLogger: "PlatformLogger\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_PrefsKeyValueStore: "PrefsKeyValueStore\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ProgressModelRegistry: "ProgressModelRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_PullAfterLogin: "PullAfterLogin\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_PullProgressUseCase: "PullProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_PurchaseItemUseCase: "PurchaseItemUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_RegisterUseCase: "RegisterUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ReloadWalletAfterChange: "ReloadWalletAfterChange\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_RememberSignedInAccount: "RememberSignedInAccount\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ResolveNextLevelUseCase: "ResolveNextLevelUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SaveMode: "SaveMode\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SelectAvatarUseCase: "SelectAvatarUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SelectThemeUseCase: "SelectThemeUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ShopCubit: "ShopCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SignedInAccount: "SignedInAccount\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SyncAfterImport: "SyncAfterImport\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SyncAfterSave: "SyncAfterSave\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SyncCubit: "SyncCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SyncProgressUseCase: "SyncProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SyncReport: "SyncReport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SystemClock: "SystemClock\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_SystemDelay: "SystemDelay\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_ThemeCubit: "ThemeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_TopologyEntry: "TopologyEntry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_TopologyRegistry: "TopologyRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_UpdateSettingsUseCase: "UpdateSettingsUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_VariantModule: "VariantModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_VariantRegistry: "VariantRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_WalletCubit: "WalletCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_checkGameCatalog: "checkGameCatalog\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_pageFor: "pageFor\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_registerDependencies_readJsonAsset: "readJsonAsset\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_effectsOf -> ref_effectsOf_AppSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_effectsOf -> ref_effectsOf_CommonEventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_effectsOf -> ref_effectsOf_SoundBundle: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_effectsOf -> ref_effectsOf_SoundId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_effectsOf -> ref_effectsOf_VariantModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_effectsOf -> ref_effectsOf_VariantRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ActiveCellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ApiClient: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AppDatabase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AppNavigator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AspectChain: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AssetEconomyConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AssetShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AudioDevice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AudioFacade: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AudioplayersDevice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_AvatarCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_CheckGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ConnectivityAdapter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_CosmeticCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_DeviceStorage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_DioApiClient: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_DownloadLevelsUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_EconomyConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_FitConfigMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_FlutterSecureKeyValueStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ForgetAccountAfterLogout: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ForgetRankingAfterProfileChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GameWiring: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetAvatarUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetCellShapeUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetLeaderboardUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetSettingsUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetSignedInAccountUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetThemeUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GetWalletUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GuardedSessionStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_GuestImport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HasGuestProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexCoord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _hexCoord"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexLayout: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexaFitModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexaLinesModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexaMergeModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HexaSortModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HomeGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HttpAuthGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HttpLeaderboardGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HttpLevelGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HttpProgressGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_HttpWalletGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IAuthGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IConnectivity: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IDelay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IEconomyConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ILevelGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ILevelRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ILevelSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ILogger: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IMetrics: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IProgressGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IProgressRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ISavedGameIndex: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ISessionStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ISettingsRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ISpendLedgerRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IThemeRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IUnitOfWork: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IWalletGateway: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_IWalletSnapshotRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ImportGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ImportGuestProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LeaderboardCacheProxy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LeaderboardPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LeaderboardQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelCatalogHandoff: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelDownload: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelDownloadDescriber: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelFamilyRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelSummary: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelValidatorRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelVariantModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LevelsShown: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LocalSessionStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LocalSettingsRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _readableSettings"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LogMetrics: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LoginUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_LogoutUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_MemoryLeaderboardCache: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_NetworkRetryPolicy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_NextLevelQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_NextLevelResolution: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_OfflineApiClient: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_OfflineConnectivity: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_PlatformLogger: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_PrefsKeyValueStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _readableSettings"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ProgressModelRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_PullAfterLogin: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_PullProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_PurchaseItemUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_RegisterUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ReloadWalletAfterChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_RememberSignedInAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ResolveNextLevelUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SaveMode: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SelectAvatarUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SelectThemeUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _readableSettings"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ShopCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SignedInAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SyncAfterImport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SyncAfterSave: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SyncCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SyncProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SyncReport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SystemClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_SystemDelay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_ThemeCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_TopologyEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_TopologyRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_UpdateSettingsUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_VariantModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_VariantRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_WalletCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _secureSeed"; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_checkGameCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_pageFor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_registerDependencies -> ref_registerDependencies_readJsonAsset: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

@@ -1,0 +1,276 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación de la partida › modelos de vista" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_BoardCellViewModel: "BoardCellViewModel<TCellVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+BoardCellViewModel(coordKey: String, content: TCellVisual?)": ""
+    "+coordKey": "String"
+    "+content": "TCellVisual?"
+    "+get isOccupied": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_BoardViewModel: "BoardViewModel<TCellVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+factory BoardViewModel(cells: Iterable<BoardCellViewModel<TCellVisual>>)": ""
+    "-BoardViewModel._(cells: List<BoardCellViewModel<TCellVisual>>, _byKey: Map<String, BoardCellViewModel<TCellVisual>>)": ""
+    "+cells": "List<BoardCellViewModel<TCellVisual>>"
+    "-_byKey": "Map<String, BoardCellViewModel<TCellVisual>>"
+    "+get cellCount": "int"
+    "+get occupiedCount": "int"
+    "+get isFull": "bool"
+    "+cellByKey(coordKey: String)": "BoardCellViewModel<TCellVisual>?"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<BoardCellViewModel<TCellVisual>>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameActionsViewModel: "GameActionsViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameActionsViewModel(canPause, canResume, canContinue, canEndRescue, isEnded, canUndo, canRedo, undoSteps, supportsPowers, awaitingPayment)": ""
+    "+canPause": "bool"
+    "+canResume": "bool"
+    "+canContinue": "bool"
+    "+canEndRescue": "bool"
+    "+isEnded": "bool"
+    "+canUndo": "bool?"
+    "+canRedo": "bool?"
+    "+undoSteps": "int"
+    "+supportsPowers": "bool"
+    "+awaitingPayment": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameEventViewModel: "«sealed» GameEventViewModel<TEventVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameEventViewModel()": ""
+  }
+  c_GameOverViewModel: "GameOverViewModel\nGamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameOverViewModel()": ""
+  }
+  c_GamePhaseViewModel: "«sealed» GamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GamePhaseViewModel()": ""
+    "+get acceptsMoves": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GamePowersViewModel: "GamePowersViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GamePowersViewModel(available: Iterable<PowerSpecViewModel>, rescue: Iterable<PowerSpecViewModel>, used: int, max: int)": ""
+    "+available": "List<PowerSpecViewModel>"
+    "+rescue": "List<PowerSpecViewModel>"
+    "+used": "int"
+    "+max": "int"
+    "+operator ==(other: Object)": "bool"
+    "-static _sameSpecs(a: List<PowerSpecViewModel>, b: List<PowerSpecViewModel>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameViewLoading: "GameViewLoading<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>\nGameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameViewLoading()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameViewNotStarted: "GameViewNotStarted<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>\nGameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameViewNotStarted(failure: AppFailure)": ""
+    "+failure": "AppFailure"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameViewReady: "GameViewReady<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>\nGameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameViewReady(board, score, phase, actions, extra, events?, eventBatchId?, rejection?, failure?, preview?, powersUsed?, powers?, levelId?, activeTime?, … +4)": ""
+    "+board": "BoardViewModel<TCellVisual>"
+    "+score": "int"
+    "+phase": "GamePhaseViewModel"
+    "+actions": "GameActionsViewModel"
+    "+extra": "TExtraVisual"
+    "+events": "List<GameEventViewModel<TEventVisual>>"
+    "+eventBatchId": "int"
+    "+rejection": "RejectionViewModel?"
+    "+failure": "AppFailure?"
+    "+preview": "MovePreviewViewModel<TPreviewVisual>?"
+    "+powersUsed": "int"
+    "+powers": "GamePowersViewModel?"
+    "+levelId": "String?"
+    "+activeTime": "Duration?"
+    "+record": "int?"
+    "+recordKnown": "bool"
+    "+newRecord": "bool"
+    "+bestAttempt": "LevelAttempt?"
+    "+operator ==(other: Object)": "bool"
+    "-_sameEvents(others: List<GameEventViewModel<TEventVisual>>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameViewState: "«sealed» GameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+GameViewState()": ""
+  }
+  c_MoveDisposition: "«enum» MoveDisposition" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+accepted": ""
+    "+rejected": ""
+    "+ignored": ""
+    "+failed": ""
+  }
+  c_MovePreviewViewModel: "MovePreviewViewModel<TPreviewVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MovePreviewViewModel(move: TPreviewVisual, rejection?: RejectionViewModel?)": ""
+    "+move": "TPreviewVisual"
+    "+rejection": "RejectionViewModel?"
+    "+get isValid": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MoveRejectedViewModel: "MoveRejectedViewModel<TEventVisual>\nGameEventViewModel<TEventVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MoveRejectedViewModel(rejection: RejectionViewModel)": ""
+    "+rejection": "RejectionViewModel"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_PausedViewModel: "PausedViewModel\nGamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+PausedViewModel(inRescue?: bool)": ""
+    "+inRescue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_PhaseChangedViewModel: "PhaseChangedViewModel<TEventVisual>\nGameEventViewModel<TEventVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+PhaseChangedViewModel(from: GamePhaseViewModel, to: GamePhaseViewModel)": ""
+    "+from": "GamePhaseViewModel"
+    "+to": "GamePhaseViewModel"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_PlayingViewModel: "PlayingViewModel\nGamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+PlayingViewModel()": ""
+  }
+  c_PowerSpecViewModel: "PowerSpecViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+PowerSpecViewModel(id: String, target: PowerTargetViewModel)": ""
+    "+id": "String"
+    "+target": "PowerTargetViewModel"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_PowerTargetViewModel: "«enum» PowerTargetViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+none": ""
+    "+cell": ""
+    "+twoCells": ""
+    "+trayPiece": ""
+  }
+  c_RejectionViewModel: "RejectionViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+RejectionViewModel(code: String, details?: Map<String, String>)": ""
+    "+code": "String"
+    "+details": "Map<String, String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_RescueViewModel: "RescueViewModel\nGamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+RescueViewModel()": ""
+  }
+  c_ResolvingViewModel: "ResolvingViewModel\nGamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ResolvingViewModel()": ""
+  }
+  c_ScoreChangedViewModel: "ScoreChangedViewModel<TEventVisual>\nGameEventViewModel<TEventVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ScoreChangedViewModel(from: int, to: int)": ""
+    "+from": "int"
+    "+to": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_StateRestoredViewModel: "StateRestoredViewModel<TEventVisual>\nGameEventViewModel<TEventVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+StateRestoredViewModel()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_VariantEventViewModel: "VariantEventViewModel<TEventVisual>\nGameEventViewModel<TEventVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+VariantEventViewModel(visual: TEventVisual)": ""
+    "+visual": "TEventVisual"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_VictoryViewModel: "VictoryViewModel\nGamePhaseViewModel" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+VictoryViewModel(canContinue: bool)": ""
+    "+canContinue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  ref_GameViewNotStarted_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameViewReady_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameViewReady_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDisposition_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDisposition_IMergeGamePresenter: "IMergeGamePresenter\nAdaptadores · presentación de los juegos" { link: "presentation_variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDisposition_MergeGamePresenter: "MergeGamePresenter\nAdaptadores · presentación de los juegos" { link: "presentation_variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDisposition__MergeGameScreenState: "_MergeGameScreenState\nInfraestructura · vistas de los juegos" { link: "../04-frameworks/variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RejectionViewModel_sameMap: "sameMap\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RejectionViewModel_unorderedMapHash: "unorderedMapHash\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_BoardViewModel <-> c_BoardCellViewModel: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameOverViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GamePhaseViewModel -> c_PlayingViewModel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GamePhaseViewModel -> c_RescueViewModel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GamePowersViewModel -> c_PowerSpecViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameViewLoading -> c_GameViewState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameViewNotStarted -> ref_GameViewNotStarted_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameViewNotStarted -> c_GameViewState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameViewReady -> ref_GameViewReady_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameViewReady -> c_BoardViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameViewReady -> c_GameActionsViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameViewReady -> c_GameEventViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameViewReady -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameViewReady -> c_GamePowersViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameViewReady -> c_GameViewState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameViewReady -> ref_GameViewReady_LevelAttempt: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameViewReady -> c_MovePreviewViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameViewReady -> c_RejectionViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_MovePreviewViewModel -> c_RejectionViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_MoveRejectedViewModel -> c_GameEventViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveRejectedViewModel -> c_RejectionViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PausedViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PhaseChangedViewModel -> c_GameEventViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PhaseChangedViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlayingViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PowerSpecViewModel -> c_PowerTargetViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RejectionViewModel -> ref_RejectionViewModel_sameMap: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RejectionViewModel -> ref_RejectionViewModel_unorderedMapHash: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescueViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ResolvingViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ScoreChangedViewModel -> c_GameEventViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StateRestoredViewModel -> c_GameEventViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VariantEventViewModel -> c_GameEventViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VictoryViewModel -> c_GamePhaseViewModel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_MoveDisposition_GameCubit -> c_MoveDisposition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_MoveDisposition_IMergeGamePresenter -> c_MoveDisposition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_MoveDisposition_MergeGamePresenter -> c_MoveDisposition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_MoveDisposition__MergeGameScreenState -> c_MoveDisposition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

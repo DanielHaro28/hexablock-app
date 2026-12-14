@@ -1,0 +1,211 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › persistencia › almacenamiento en memoria" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_BundledLevelRepository: "BundledLevelRepository\nILevelRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+BundledLevelRepository(_source: BundledLevelSource, _mapper: LevelMapper)": ""
+    "-_source": "BundledLevelSource"
+    "-_mapper": "LevelMapper"
+    "-_downloaded": "Map<GameKey, List<LevelDefinition>>"
+    "-_cursors": "Map<GameKey, String>"
+    "+bundled(game: GameKey)": "Future<List<LevelDefinition>>"
+    "+downloaded(game: GameKey)": "Future<List<LevelDefinition>>"
+    "+cursor(game: GameKey)": "Future<String?>"
+    "+store(game: GameKey, levels: List<LevelDefinition>, cursor: String)": "Future<void>"
+  }
+  c_MemoryProfileRepository: "MemoryProfileRepository\nIProfileRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+MemoryProfileRepository(clock: IClock)": ""
+    "-_guest": "Profile"
+    "-_profiles": "Map<ProfileId, Profile>"
+    "-_active": "ProfileId"
+    "+active()": "Future<Profile>"
+    "+activate(profile: Profile)": "Future<void>"
+    "+chooseAvatar(profile: ProfileId, avatarId: String?)": "Future<void>"
+    "+guest()": "Future<Profile>"
+  }
+  c_MemoryProgressRepository: "MemoryProgressRepository\nIProgressRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_saved": "Map<(ProfileId, GameKey), VariantProgress>"
+    "+load(profile: ProfileId, game: GameKey)": "Future<VariantProgress?>"
+    "+all(profile: ProfileId)": "Future<Map<GameKey, VariantProgress>>"
+    "+save(profile: ProfileId, game: GameKey, progress: VariantProgress)": "Future<void>"
+    "+remove(profile: ProfileId, game: GameKey)": "Future<void>"
+  }
+  c_MemorySavedGames: "MemorySavedGames\nSavedGameRepositoryFactory" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_games": "Map<SavedGameKey, Object>"
+    "-_order": "MemoryUnitOfWork"
+    "+repositoryFor<TState>(codec: IGameStateCodec<TState>)": "ISavedGameRepository<TState>"
+    "+contains(key: SavedGameKey)": "Future<bool>"
+    "+savedShapeOf(profile: ProfileId)": "Future<String?>"
+  }
+  c_MemorySessionStore: "MemorySessionStore\nISessionStore" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_session": "Session?"
+    "+read()": "Future<Session?>"
+    "+write(session: Session)": "Future<void>"
+    "+clear()": "Future<void>"
+  }
+  c_MemorySettingsRepository: "MemorySettingsRepository\nISettingsRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+MemorySettingsRepository(_kept: Settings)": ""
+    "-_kept": "Settings"
+    "+read()": "Future<Settings>"
+    "+write(settings: Settings)": "Future<void>"
+  }
+  c_MemorySpendLedgerRepository: "MemorySpendLedgerRepository\nISpendLedgerRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_entries": "Map<ProfileId, Map<String, SpendEntry>>"
+    "-_sent": "Set<String>"
+    "-_of(profile: ProfileId)": "Map<String, SpendEntry>"
+    "+append(profile: ProfileId, entry: SpendEntry)": "Future<void>"
+    "+all(profile: ProfileId)": "Future<List<SpendEntry>>"
+    "+pending(profile: ProfileId)": "Future<List<SpendEntry>>"
+    "+markSent(profile: ProfileId, ids: Iterable<String>)": "Future<void>"
+    "+remove(profile: ProfileId, ids: Iterable<String>)": "Future<void>"
+    "+merge(profile: ProfileId, entries: List<SpendEntry>)": "Future<void>"
+    "+moveTo(from: ProfileId, to: ProfileId)": "Future<void>"
+  }
+  c_MemorySyncOutbox: "MemorySyncOutbox\nISyncOutbox" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+pending(profile: ProfileId)": "Future<List<PendingProgress>>"
+    "+markSent(profile: ProfileId, sent: PendingProgress, consolidated: VariantProgress)": "Future<int>"
+    "+keepConfirmed(profile: ProfileId, game: GameKey, results: VariantProgress)": "Future<int>"
+  }
+  c_MemoryThemeRepository: "MemoryThemeRepository\nIThemeRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_chosen": "Map<ProfileId, String>"
+    "+themeOf(profile: ProfileId)": "Future<String?>"
+    "+keep(profile: ProfileId, itemId: String?)": "Future<void>"
+  }
+  c_MemoryUnitOfWork: "MemoryUnitOfWork\nIUnitOfWork" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_queue": "Future<void>?"
+    "+run<T>(work: Future<T> Function())": "Future<T>"
+  }
+  c_MemoryWalletSnapshotRepository: "MemoryWalletSnapshotRepository\nIWalletSnapshotRepository" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_snapshots": "Map<ProfileId, WalletSnapshot>"
+    "+read(profile: ProfileId)": "Future<WalletSnapshot?>"
+    "+write(profile: ProfileId, snapshot: WalletSnapshot)": "Future<void>"
+  }
+  c__MemorySavedGameRepository: "_MemorySavedGameRepository<TState>\nISavedGameRepository<TState>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_MemorySavedGameRepository(_all: MemorySavedGames)": ""
+    "-_all": "MemorySavedGames"
+    "+scheduleSave(key: SavedGameKey, game: SavedGame<TState>)": "void"
+    "+delete(key: SavedGameKey)": "void"
+    "+flush(key?: SavedGameKey?)": "Future<void>"
+    "+ordered<R>(key: SavedGameKey, work: Future<R> Function())": "Future<R>"
+    "+writeImmediately(key: SavedGameKey, game: SavedGame<TState>?)": "Future<void>"
+    "+load(key: SavedGameKey)": "Future<SavedGame<TState>?>"
+    "+contains(key: SavedGameKey)": "Future<bool>"
+    "+exists(profile: ProfileId)": "Future<bool>"
+    "+savedShapeOf(profile: ProfileId)": "Future<String?>"
+  }
+  ref_BundledLevelRepository_BundledLevelSource: "BundledLevelSource\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_BundledLevelRepository_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_BundledLevelRepository_ILevelRepository: "ILevelRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_BundledLevelRepository_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_BundledLevelRepository_LevelMapper: "LevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProfileRepository_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProfileRepository_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProfileRepository_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProfileRepository_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProfileRepository_ProfileKind: "ProfileKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProgressRepository_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProgressRepository_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProgressRepository_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryProgressRepository_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySavedGames_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySavedGames_IGameStateCodec: "IGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySavedGames_ISavedGameRepository: "ISavedGameRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySavedGames_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySavedGames_SavedGameKey: "SavedGameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySavedGames_SavedGameRepositoryFactory: "SavedGameRepositoryFactory\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySessionStore_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySessionStore_Session: "Session\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySettingsRepository_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySettingsRepository_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySpendLedgerRepository_ISpendLedgerRepository: "ISpendLedgerRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySpendLedgerRepository_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySpendLedgerRepository_SpendEntry: "SpendEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySyncOutbox_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySyncOutbox_ISyncOutbox: "ISyncOutbox\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySyncOutbox_PendingProgress: "PendingProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySyncOutbox_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemorySyncOutbox_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryThemeRepository_IThemeRepository: "IThemeRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryThemeRepository_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryUnitOfWork_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryWalletSnapshotRepository_IWalletSnapshotRepository: "IWalletSnapshotRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryWalletSnapshotRepository_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MemoryWalletSnapshotRepository_WalletSnapshot: "WalletSnapshot\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__MemorySavedGameRepository_ISavedGameRepository: "ISavedGameRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__MemorySavedGameRepository_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__MemorySavedGameRepository_SavedGame: "SavedGame\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__MemorySavedGameRepository_SavedGameKey: "SavedGameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_BundledLevelRepository -> ref_BundledLevelRepository_BundledLevelSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_BundledLevelRepository -> ref_BundledLevelRepository_GameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_BundledLevelRepository -> ref_BundledLevelRepository_ILevelRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_BundledLevelRepository -> ref_BundledLevelRepository_LevelDefinition: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_BundledLevelRepository -> ref_BundledLevelRepository_LevelMapper: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MemoryProfileRepository -> ref_MemoryProfileRepository_IClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemoryProfileRepository -> ref_MemoryProfileRepository_IProfileRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemoryProfileRepository -> ref_MemoryProfileRepository_Profile: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemoryProfileRepository -> ref_MemoryProfileRepository_ProfileId: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemoryProfileRepository -> ref_MemoryProfileRepository_ProfileKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemoryProgressRepository -> ref_MemoryProgressRepository_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemoryProgressRepository -> ref_MemoryProgressRepository_IProgressRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemoryProgressRepository -> ref_MemoryProgressRepository_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemoryProgressRepository -> ref_MemoryProgressRepository_VariantProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemorySavedGames -> ref_MemorySavedGames_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySavedGames -> ref_MemorySavedGames_IGameStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySavedGames -> ref_MemorySavedGames_ISavedGameRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySavedGames -> c_MemoryUnitOfWork: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MemorySavedGames -> ref_MemorySavedGames_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySavedGames -> ref_MemorySavedGames_SavedGameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemorySavedGames -> ref_MemorySavedGames_SavedGameRepositoryFactory: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemorySavedGames -> c__MemorySavedGameRepository: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySessionStore -> ref_MemorySessionStore_ISessionStore: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemorySessionStore -> ref_MemorySessionStore_Session: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_MemorySettingsRepository -> ref_MemorySettingsRepository_ISettingsRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemorySettingsRepository -> ref_MemorySettingsRepository_Settings: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MemorySpendLedgerRepository -> ref_MemorySpendLedgerRepository_ISpendLedgerRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemorySpendLedgerRepository -> ref_MemorySpendLedgerRepository_ProfileId: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemorySpendLedgerRepository -> ref_MemorySpendLedgerRepository_SpendEntry: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemorySyncOutbox -> ref_MemorySyncOutbox_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySyncOutbox -> ref_MemorySyncOutbox_ISyncOutbox: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemorySyncOutbox -> ref_MemorySyncOutbox_PendingProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySyncOutbox -> ref_MemorySyncOutbox_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemorySyncOutbox -> ref_MemorySyncOutbox_VariantProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MemoryThemeRepository -> ref_MemoryThemeRepository_IThemeRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemoryThemeRepository -> ref_MemoryThemeRepository_ProfileId: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemoryUnitOfWork -> ref_MemoryUnitOfWork_IUnitOfWork: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemoryWalletSnapshotRepository -> ref_MemoryWalletSnapshotRepository_IWalletSnapshotRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MemoryWalletSnapshotRepository -> ref_MemoryWalletSnapshotRepository_ProfileId: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MemoryWalletSnapshotRepository -> ref_MemoryWalletSnapshotRepository_WalletSnapshot: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c__MemorySavedGameRepository -> ref__MemorySavedGameRepository_ISavedGameRepository: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__MemorySavedGameRepository -> c_MemorySavedGames: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__MemorySavedGameRepository -> c_MemoryUnitOfWork: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__MemorySavedGameRepository -> ref__MemorySavedGameRepository_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__MemorySavedGameRepository -> ref__MemorySavedGameRepository_SavedGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__MemorySavedGameRepository -> ref__MemorySavedGameRepository_SavedGameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

@@ -1,0 +1,194 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › plataforma › red, ciclo de vida y plataforma" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_ConnectivityAdapter: "ConnectivityAdapter\nIConnectivity" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ConnectivityAdapter(_connectivity: Connectivity)": ""
+    "-_connectivity": "Connectivity"
+    "+isOnline()": "Future<bool>"
+    "+get changes": "Stream<bool>"
+    "-static _online(connections: List<ConnectivityResult>)": "bool"
+  }
+  c_DioApiClient: "DioApiClient\nApiClient" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DioApiClient(baseUrl: String, adapter?: HttpClientAdapter?, sessions?: GuardedSessionStore?, deadline?: Duration)": ""
+    "+static const connectTimeout": "Duration"
+    "+static const receiveTimeout": "Duration"
+    "+static const maxDuration": "Duration"
+    "+deadline": "Duration"
+    "+static const maxBytes": "int"
+    "+static const maxRetryAfter": "Duration"
+    "-_dio": "Dio"
+    "-_sessions": "GuardedSessionStore?"
+    "+static const authorization": "String"
+    "-static _code": "RegExp"
+    "-static _pointer": "RegExp"
+    "-static const _maxErrors": "int"
+    "-static const _maxPointer": "int"
+    "+close()": "void"
+    "+getJson(path: String, query?: Map<String, String>, authenticated?: bool)": "Future<Object?>"
+    "+postJson(path: String, body: Map<String, Object?>, authenticated?: bool)": "Future<Object?>"
+    "+putJson(path: String, body: Map<String, Object?>, authenticated?: bool)": "Future<Object?>"
+    "-_request(path: String, authenticated: bool, send: Future<Response<ResponseBody>> Function(CancelToken, Map<String, Object?>))": "Future<Object?>"
+    "-_send(send: Future<Response<ResponseBody>> Function(CancelToken, Map<String, Object?>), session: Session?, cancel: CancelToken)": "Future<Object?>"
+    "-static _wentOut(error: DioException)": "bool"
+    "-_forget(rejected: Session)": "Future<void>"
+    "-static _read(body: ResponseBody)": "Future<Uint8List>"
+    "-static _answer(status: int, headers: Headers, bytes: Uint8List)": "Object?"
+    "-static _problem(bytes: Uint8List)": "Map<Object?, Object?>"
+    "-static _fields(problem: Map<Object?, Object?>)": "Map<String, String>"
+    "-static _retryAfter(headers: Headers)": "Duration"
+    "-static _checkedBaseUrl(baseUrl: String)": "String"
+    "-static _checkPath(path: String)": "void"
+  }
+  c_FlutterSecureKeyValueStore: "FlutterSecureKeyValueStore\nSecureKeyValueStore" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+FlutterSecureKeyValueStore(_storage: FlutterSecureStorage)": ""
+    "-_storage": "FlutterSecureStorage"
+    "+read(key: String)": "Future<String?>"
+    "+write(key: String, value: String)": "Future<void>"
+    "+delete(key: String)": "Future<void>"
+    "-static _guard<T>(action: Future<T> Function())": "Future<T>"
+  }
+  c_OfflineApiClient: "OfflineApiClient\nApiClient" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+OfflineApiClient()": ""
+    "+getJson(path: String, query?: Map<String, String>, authenticated?: bool)": "Future<Object?>"
+    "+postJson(path: String, body: Map<String, Object?>, authenticated?: bool)": "Future<Object?>"
+    "+putJson(path: String, body: Map<String, Object?>, authenticated?: bool)": "Future<Object?>"
+    "+close()": "void"
+  }
+  c_OfflineConnectivity: "OfflineConnectivity\nIConnectivity" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+OfflineConnectivity()": ""
+    "+isOnline()": "Future<bool>"
+    "+get changes": "Stream<bool>"
+  }
+  c_PauseOnBackground: "PauseOnBackground\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PauseOnBackground(onBackground: void Function(), child: Widget, key?: Key?)": ""
+    "+onBackground": "void Function()"
+    "+child": "Widget"
+    "+createState()": "State<PauseOnBackground>"
+  }
+  c_PlatformLogger: "PlatformLogger\nILogger" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PlatformLogger(verbose: bool, write?: void Function(String)?)": ""
+    "+verbose": "bool"
+    "-_write": "void Function(String)"
+    "-static const _redactor": "Redactor"
+    "-static _debugPrint(line: String)": "void"
+    "+log(entry: LogEntry)": "void"
+  }
+  c_PrefsKeyValueStore: "PrefsKeyValueStore\nKeyValueStore" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PrefsKeyValueStore(_preferences: SharedPreferencesAsync)": ""
+    "-_preferences": "SharedPreferencesAsync"
+    "+getString(key: String)": "Future<String?>"
+    "+setString(key: String, value: String)": "Future<void>"
+    "+getBool(key: String)": "Future<bool?>"
+    "+setBool(key: String, value: bool)": "Future<void>"
+    "+remove(key: String)": "Future<void>"
+    "-static _guard<T>(action: Future<T> Function())": "Future<T>"
+  }
+  c_SystemClock: "SystemClock\nIClock" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SystemClock()": ""
+    "-_stopwatch": "Stopwatch"
+    "+nowMillis()": "int"
+    "+now()": "DateTime"
+  }
+  c_SystemDelay: "SystemDelay\nIDelay" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SystemDelay()": ""
+    "+wait(duration: Duration)": "Future<void>"
+  }
+  c__PauseOnBackgroundState: "_PauseOnBackgroundState\nState<PauseOnBackground>, WidgetsBindingObserver" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+initState()": "void"
+    "+dispose()": "void"
+    "+didChangeAppLifecycleState(state: AppLifecycleState)": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_installErrorHandlers: "«function» installErrorHandlers" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+installErrorHandlers(logger: ILogger, dispatcher: PlatformDispatcher, verbose: bool)": "void"
+  }
+  c_isHttpConnectionError__http_connection_error_io: "«function» isHttpConnectionError" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+isHttpConnectionError(error: Object?)": "bool"
+  }
+  c_isHttpConnectionError__http_connection_error_web: "«function» isHttpConnectionError" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+isHttpConnectionError(error: Object?)": "bool"
+  }
+  ref_ConnectivityAdapter_IConnectivity: "IConnectivity\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_ApiClient: "ApiClient\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_AppException: "AppException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_ConflictException: "ConflictException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_GuardedSessionStore: "GuardedSessionStore\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_Session: "Session\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_SessionExpiredException: "SessionExpiredException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DioApiClient_ValidationException: "ValidationException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FlutterSecureKeyValueStore_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FlutterSecureKeyValueStore_SecureKeyValueStore: "SecureKeyValueStore\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OfflineApiClient_ApiClient: "ApiClient\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OfflineApiClient_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OfflineConnectivity_IConnectivity: "IConnectivity\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlatformLogger_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlatformLogger_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlatformLogger_LogLevel: "LogLevel\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlatformLogger_Redactor: "Redactor\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PrefsKeyValueStore_KeyValueStore: "KeyValueStore\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PrefsKeyValueStore_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SystemClock_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SystemDelay_IDelay: "IDelay\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_installErrorHandlers_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_installErrorHandlers_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ConnectivityAdapter -> ref_ConnectivityAdapter_IConnectivity: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DioApiClient -> ref_DioApiClient_ApiClient: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DioApiClient -> ref_DioApiClient_AppException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> ref_DioApiClient_ConflictException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> ref_DioApiClient_GuardedSessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_DioApiClient -> ref_DioApiClient_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> ref_DioApiClient_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> ref_DioApiClient_Session: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> ref_DioApiClient_SessionExpiredException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> ref_DioApiClient_ValidationException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DioApiClient -> c_isHttpConnectionError__http_connection_error_web: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FlutterSecureKeyValueStore -> ref_FlutterSecureKeyValueStore_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FlutterSecureKeyValueStore -> ref_FlutterSecureKeyValueStore_SecureKeyValueStore: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_OfflineApiClient -> ref_OfflineApiClient_ApiClient: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_OfflineApiClient -> ref_OfflineApiClient_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_OfflineConnectivity -> ref_OfflineConnectivity_IConnectivity: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PauseOnBackground -> c__PauseOnBackgroundState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlatformLogger -> ref_PlatformLogger_ILogger: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PlatformLogger -> ref_PlatformLogger_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlatformLogger -> ref_PlatformLogger_LogLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlatformLogger -> ref_PlatformLogger_Redactor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PrefsKeyValueStore -> ref_PrefsKeyValueStore_KeyValueStore: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PrefsKeyValueStore -> ref_PrefsKeyValueStore_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SystemClock -> ref_SystemClock_IClock: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SystemDelay -> ref_SystemDelay_IDelay: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__PauseOnBackgroundState -> c_PauseOnBackground: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_installErrorHandlers -> ref_installErrorHandlers_ILogger: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_installErrorHandlers -> ref_installErrorHandlers_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

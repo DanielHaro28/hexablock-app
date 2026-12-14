@@ -1,0 +1,375 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › persistencia › Drift y almacenamiento" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_AppDatabase: "AppDatabase\n_$AppDatabase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AppDatabase(e: QueryExecutor, clock?: IClock?)": ""
+    "+AppDatabase.open(clock?: IClock?)": ""
+    "-_clock": "IClock"
+    "+get schemaVersion": "int"
+    "+get migration": "MigrationStrategy"
+  }
+  c_AssetEconomyConfig: "AssetEconomyConfig\nIEconomyConfig" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AssetEconomyConfig(_bundle: AssetBundle, _mapper?: EconomyConfigMapper)": ""
+    "+static const asset": "String"
+    "-_bundle": "AssetBundle"
+    "-_mapper": "EconomyConfigMapper"
+    "-_config": "Future<EconomyConfig>?"
+    "+read()": "Future<EconomyConfig>"
+  }
+  c_AssetLevelSource: "AssetLevelSource\nBundledLevelSource" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AssetLevelSource(_bundle: AssetBundle)": ""
+    "+static const folder": "String"
+    "-_bundle": "AssetBundle"
+    "+readBundledJson(gameId: String)": "Future<List<Map<String, Object?>>>"
+  }
+  c_AssetShopCatalog: "AssetShopCatalog\nIShopCatalog" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AssetShopCatalog(_bundle: AssetBundle, _mapper?: ShopCatalogMapper)": ""
+    "+static const asset": "String"
+    "-_bundle": "AssetBundle"
+    "-_mapper": "ShopCatalogMapper"
+    "-_catalog": "Future<ShopCatalog>?"
+    "+read()": "Future<ShopCatalog>"
+  }
+  c_DownloadedLevels: "DownloadedLevels\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get id": "Column<String>"
+    "+get gameId": "Column<String>"
+    "+get topology": "Column<String>"
+    "+get order": "Column<int>"
+    "+get version": "Column<int>"
+    "+get json": "Column<String>"
+    "+get downloadedAt": "Column<int>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_DriftDownloadedLevelStorage: "DriftDownloadedLevelStorage\nDownloadedLevelStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DriftDownloadedLevelStorage(_db: AppDatabase)": ""
+    "-_db": "AppDatabase"
+    "+readDownloaded(gameId: String, topologies: List<String>)": "Future<List<({int downloadedAtMs, String gameId, String id, String json, int …"
+    "+readCursor(gameId: String, topology: String)": "Future<String?>"
+    "+storeLevelsAndCursor(gameId, topology, levels, cursor)": "Future<void>"
+  }
+  c_DriftProfileStorage: "DriftProfileStorage\nProfileStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DriftProfileStorage(_db: AppDatabase)": ""
+    "-_db": "AppDatabase"
+    "+readActive()": "Future<List<({String? avatarId, int createdAtMs, String? displayName, String …"
+    "+readById(id: String)": "Future<({String? avatarId, int createdAtMs, String? displayName, String id, b…"
+    "+activate(profile: ({int createdAtMs, String? displayName, String id, String kind}))": "Future<void>"
+    "+updateAvatar(profileId: String, avatarId: String?)": "Future<void>"
+    "-static _toStored(row: ProfileRow)": "({String? avatarId, int createdAtMs, String? displayName, String id, bool isA…"
+  }
+  c_DriftProgressStorage: "DriftProgressStorage\nProgressStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DriftProgressStorage(_db: AppDatabase)": ""
+    "-_db": "AppDatabase"
+    "+runInTransaction<T>(action: Future<T> Function())": "Future<T>"
+    "+readRecord(profileId: String, game: GameKey)": "Future<({int achievedAtMs, String gameId, bool pending, String profileId, int…"
+    "+readLevels(profileId: String, game: GameKey)": "Future<List<({int achievedAtMs, String gameId, String levelId, int moves, boo…"
+    "+readAllForProfile(profileId: String)": "Future<({List<({int achievedAtMs, String gameId, String levelId, int moves, b…"
+    "+removeGame(profileId: String, game: GameKey)": "Future<void>"
+    "+upsertRecord(record)": "Future<void>"
+    "+upsertLevel(level)": "Future<void>"
+    "+readPendingRecords(profileId: String)": "Future<List<({int achievedAtMs, String gameId, bool pending, String profileId…"
+    "+readPendingLevels(profileId: String)": "Future<List<({int achievedAtMs, String gameId, String levelId, int moves, boo…"
+    "+updatePendingRecordIfRevision(record, expectedRevision)": "Future<int>"
+    "+updatePendingLevelIfRevision(level, expectedRevision)": "Future<int>"
+    "-static _matchesRecord(row: Records, profileId: String, game: GameKey)": "Expression<bool>"
+    "-static _matchesLevelGame(row: LevelResults, profileId: String, game: GameKey)": "Expression<bool>"
+    "-static _toStoredRecord(row: RecordRow)": "({int achievedAtMs, String gameId, bool pending, String profileId, int? ranke…"
+    "-static _toStoredLevel(row: LevelResultRow)": "({int achievedAtMs, String gameId, String levelId, int moves, bool pending, S…"
+    "-static _recordCompanion(record, includeRevision)": "RecordsCompanion"
+    "-static _levelCompanion(level, includeRevision)": "LevelResultsCompanion"
+  }
+  c_DriftSpendLedgerStorage: "DriftSpendLedgerStorage\nSpendLedgerStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DriftSpendLedgerStorage(_db: AppDatabase)": ""
+    "-_db": "AppDatabase"
+    "+insert(entry: ({int createdAtMs, String id, String itemId, int jars, String kind, bool pending, String profileId, int units}))": "Future<void>"
+    "+readAll(profileId: String, onlyPending?: bool)": "Future<List<({int createdAtMs, String id, String itemId, int jars, String kin…"
+    "+markSent(profileId: String, ids: Iterable<String>)": "Future<void>"
+    "+deleteByIds(profileId: String, ids: Iterable<String>)": "Future<void>"
+    "+insertAllIgnore(entries: List<({int createdAtMs, String id, String itemId, int jars, String kind, bool pending, String profileId, int units})>)": "Future<void>"
+    "+runInTransaction<T>(action: Future<T> Function())": "Future<T>"
+    "+deleteAll(profileId: String)": "Future<void>"
+    "-static _companion(entry: ({int createdAtMs, String id, String itemId, int jars, String kind, bool pending, String profileId, int units}))": "SpendEntriesCompanion"
+    "-static _toStored(row: SpendEntryRow)": "({int createdAtMs, String id, String itemId, int jars, String kind, bool pend…"
+  }
+  c_DriftUnitOfWork: "DriftUnitOfWork\nIUnitOfWork" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DriftUnitOfWork(_db: AppDatabase)": ""
+    "-_db": "AppDatabase"
+    "+run<T>(work: Future<T> Function())": "Future<T>"
+  }
+  c_DriftWalletSnapshotStorage: "DriftWalletSnapshotStorage\nWalletSnapshotStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+DriftWalletSnapshotStorage(_db: AppDatabase)": ""
+    "-_db": "AppDatabase"
+    "+read(profileId: String)": "Future<({int earned, String inventoryJson, String profileId, int spent, int u…"
+    "+upsert(snapshot: ({int earned, String inventoryJson, String profileId, int spent, int updatedAtMs}))": "Future<void>"
+  }
+  c_LevelResults: "LevelResults\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get profileId": "Column<String>"
+    "+get gameId": "Column<String>"
+    "+get topology": "Column<String>"
+    "+get levelId": "Column<String>"
+    "+get stars": "Column<int>"
+    "+get timeMs": "Column<int>"
+    "+get moves": "Column<int>"
+    "+get score": "Column<int>"
+    "+get achievedAt": "Column<int>"
+    "+get rankedMoves": "Column<int>"
+    "+get rankedStars": "Column<int>"
+    "+get rankedTimeMs": "Column<int>"
+    "+get rankedScore": "Column<int>"
+    "+get rankedAchievedAt": "Column<int>"
+    "+get pending": "Column<bool>"
+    "+get revision": "Column<int>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_LevelSyncCursors: "LevelSyncCursors\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get gameId": "Column<String>"
+    "+get topology": "Column<String>"
+    "+get cursor": "Column<String>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_Profiles: "Profiles\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get id": "Column<String>"
+    "+get kind": "Column<String>"
+    "+get displayName": "Column<String>"
+    "+get avatarId": "Column<String>"
+    "+get isActive": "Column<bool>"
+    "+get createdAt": "Column<int>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_Records: "Records\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get profileId": "Column<String>"
+    "+get gameId": "Column<String>"
+    "+get topology": "Column<String>"
+    "+get score": "Column<int>"
+    "+get achievedAt": "Column<int>"
+    "+get rankedScore": "Column<int>"
+    "+get rankedAchievedAt": "Column<int>"
+    "+get pending": "Column<bool>"
+    "+get revision": "Column<int>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_SavedGameRepositoryFactory: "«interface» SavedGameRepositoryFactory\nISavedGameIndex" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract repositoryFor<TState>(codec: IGameStateCodec<TState>)": "ISavedGameRepository<TState>"
+  }
+  c_SavedGameStore: "SavedGameStore\nSavedGameStorage, SavedGameRepositoryFactory" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SavedGameStore(_db: AppDatabase, _clock: IClock, _logger: ILogger)": ""
+    "+repositoryFor<TState>(codec: IGameStateCodec<TState>)": "ISavedGameRepository<TState>"
+    "-_db": "AppDatabase"
+    "-_clock": "IClock"
+    "-_logger": "ILogger"
+    "-_pending": "Map<SavedGameKey, _Write>"
+    "-_revisions": "Map<SavedGameKey, int>"
+    "-_queue": "Future<void>?"
+    "-get _previous": "Future<void>"
+    "+save(key: SavedGameKey, encode: String Function(), codecVersion: int)": "void"
+    "+delete(key: SavedGameKey)": "void"
+    "+revisionOf(key: SavedGameKey)": "int"
+    "+discard(key: SavedGameKey, error: Object, revision: int)": "void"
+    "+flush(key?: SavedGameKey?)": "Future<void>"
+    "+ordered<R>(key: SavedGameKey, work: Future<R> Function())": "Future<R>"
+    "+writeImmediately(key: SavedGameKey, encode: String Function()?, codecVersion: int)": "Future<void>"
+    "+read(key: SavedGameKey)": "Future<({int codecVersion, int savedAt, String stateJson})?>"
+    "+contains(key: SavedGameKey)": "Future<bool>"
+    "+exists(profile: ProfileId)": "Future<bool>"
+    "+savedShapeOf(profile: ProfileId)": "Future<String?>"
+    "-_schedule(key: SavedGameKey, write: _Write)": "void"
+    "-_apply(key: SavedGameKey, write: _Write)": "Future<bool>"
+    "-_persist(key: SavedGameKey, record: ({int codecVersion, int savedAt, String stateJson})?)": "Future<void>"
+    "-_warn(message: String, error: Object)": "void"
+    "-static _matches(row: SavedGames, key: SavedGameKey)": "Expression<bool>"
+  }
+  c_SavedGames: "SavedGames\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get profileId": "Column<String>"
+    "+get gameId": "Column<String>"
+    "+get topology": "Column<String>"
+    "+get stateJson": "Column<String>"
+    "+get codecVersion": "Column<int>"
+    "+get savedAt": "Column<int>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_SpendEntries: "SpendEntries\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get profileId": "Column<String>"
+    "+get id": "Column<String>"
+    "+get kind": "Column<String>"
+    "+get itemId": "Column<String>"
+    "+get jars": "Column<int>"
+    "+get units": "Column<int>"
+    "+get createdAt": "Column<int>"
+    "+get pending": "Column<bool>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c_WalletSnapshots: "WalletSnapshots\nTable" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+get tableName": "String"
+    "+get profileId": "Column<String>"
+    "+get earned": "Column<int>"
+    "+get spent": "Column<int>"
+    "+get inventoryJson": "Column<String>"
+    "+get updatedAt": "Column<int>"
+    "+get primaryKey": "Set<Column<Object>>"
+  }
+  c__Write: "_Write" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Write(record: ({int codecVersion, int savedAt, String stateJson}) Function()?)": ""
+    "+record": "({int codecVersion, int savedAt, String stateJson}) Function()?"
+  }
+  c_readJsonAsset: "«function» readJsonAsset" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+readJsonAsset(bundle: AssetBundle, asset: String)": "Future<Map<String, Object?>>"
+  }
+  c_requirePersistentWebStorage: "«function» requirePersistentWebStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+requirePersistentWebStorage(result: WasmDatabaseResult)": "void"
+  }
+  c_runDrift: "«function» runDrift" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+runDrift<T>(action: Future<T> Function())": "Future<T>"
+  }
+  c_webDatabaseOptions: "«function» webDatabaseOptions" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+webDatabaseOptions()": "DriftWebOptions"
+  }
+  ref_AppDatabase_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppDatabase_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppDatabase_ProfileKind: "ProfileKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppDatabase_SystemClock: "SystemClock\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetEconomyConfig_EconomyConfig: "EconomyConfig\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetEconomyConfig_EconomyConfigMapper: "EconomyConfigMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetEconomyConfig_IEconomyConfig: "IEconomyConfig\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetLevelSource_BundledLevelSource: "BundledLevelSource\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetShopCatalog_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetShopCatalog_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetShopCatalog_ShopCatalog: "ShopCatalog\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AssetShopCatalog_ShopCatalogMapper: "ShopCatalogMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftDownloadedLevelStorage_DownloadedLevelStorage: "DownloadedLevelStorage\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftProfileStorage_ProfileStorage: "ProfileStorage\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftProgressStorage_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftProgressStorage_ProgressStorage: "ProgressStorage\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftSpendLedgerStorage_SpendLedgerStorage: "SpendLedgerStorage\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftUnitOfWork_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DriftWalletSnapshotStorage_WalletSnapshotStorage: "WalletSnapshotStorage\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameRepositoryFactory_IGameStateCodec: "IGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameRepositoryFactory_ISavedGameIndex: "ISavedGameIndex\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameRepositoryFactory_ISavedGameRepository: "ISavedGameRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_IGameStateCodec: "IGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_ISavedGameRepository: "ISavedGameRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_LocalSavedGameRepository: "LocalSavedGameRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_SavedGameKey: "SavedGameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SavedGameStore_SavedGameStorage: "SavedGameStorage\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_requirePersistentWebStorage_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_runDrift_AppException: "AppException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_runDrift_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AppDatabase -> c_DownloadedLevels: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> ref_AppDatabase_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AppDatabase -> c_LevelResults: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_LevelSyncCursors: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> ref_AppDatabase_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> ref_AppDatabase_ProfileKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_Profiles: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_Records: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_SavedGames: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_SpendEntries: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> ref_AppDatabase_SystemClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_WalletSnapshots: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppDatabase -> c_webDatabaseOptions: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AssetEconomyConfig -> ref_AssetEconomyConfig_EconomyConfig: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AssetEconomyConfig -> ref_AssetEconomyConfig_EconomyConfigMapper: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AssetEconomyConfig -> ref_AssetEconomyConfig_IEconomyConfig: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AssetEconomyConfig -> c_readJsonAsset: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AssetLevelSource -> ref_AssetLevelSource_BundledLevelSource: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AssetLevelSource -> c_readJsonAsset: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AssetShopCatalog -> ref_AssetShopCatalog_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AssetShopCatalog -> ref_AssetShopCatalog_IShopCatalog: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AssetShopCatalog -> ref_AssetShopCatalog_ShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AssetShopCatalog -> ref_AssetShopCatalog_ShopCatalogMapper: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AssetShopCatalog -> c_readJsonAsset: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftDownloadedLevelStorage -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DriftDownloadedLevelStorage -> ref_DriftDownloadedLevelStorage_DownloadedLevelStorage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DriftDownloadedLevelStorage -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftProfileStorage -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DriftProfileStorage -> ref_DriftProfileStorage_ProfileStorage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DriftProfileStorage -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftProgressStorage -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DriftProgressStorage -> ref_DriftProgressStorage_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftProgressStorage -> c_LevelResults: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftProgressStorage -> ref_DriftProgressStorage_ProgressStorage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DriftProgressStorage -> c_Records: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftProgressStorage -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftSpendLedgerStorage -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DriftSpendLedgerStorage -> ref_DriftSpendLedgerStorage_SpendLedgerStorage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DriftSpendLedgerStorage -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftUnitOfWork -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DriftUnitOfWork -> ref_DriftUnitOfWork_IUnitOfWork: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DriftUnitOfWork -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DriftWalletSnapshotStorage -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DriftWalletSnapshotStorage -> ref_DriftWalletSnapshotStorage_WalletSnapshotStorage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_DriftWalletSnapshotStorage -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelResults -> c_Profiles: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Records -> c_Profiles: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameRepositoryFactory -> ref_SavedGameRepositoryFactory_IGameStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameRepositoryFactory -> ref_SavedGameRepositoryFactory_ISavedGameIndex: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SavedGameRepositoryFactory -> ref_SavedGameRepositoryFactory_ISavedGameRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> c_AppDatabase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SavedGameStore -> ref_SavedGameStore_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SavedGameStore -> ref_SavedGameStore_IGameStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SavedGameStore -> ref_SavedGameStore_ISavedGameRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_LocalSavedGameRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> ref_SavedGameStore_SavedGameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SavedGameStore -> c_SavedGameRepositoryFactory: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SavedGameStore -> ref_SavedGameStore_SavedGameStorage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SavedGameStore -> c_SavedGames: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGameStore -> c__Write: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SavedGameStore -> c_runDrift: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SavedGames -> c_Profiles: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SpendEntries -> c_Profiles: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletSnapshots -> c_Profiles: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_requirePersistentWebStorage -> ref_requirePersistentWebStorage_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_runDrift -> ref_runDrift_AppException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_runDrift -> ref_runDrift_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_webDatabaseOptions -> c_requirePersistentWebStorage: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

@@ -1,0 +1,610 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › vistas de los juegos › Hexa Sort" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_ClearingSortGoal: "ClearingSortGoal" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ClearingSortGoal(cell, color, count, baseLayer, liftProgress, scale, opacity, flashOpacity)": ""
+    "+cell": "String"
+    "+color": "SortTileColorVisual"
+    "+count": "int"
+    "+baseLayer": "int"
+    "+liftProgress": "double"
+    "+scale": "double"
+    "+opacity": "double"
+    "+flashOpacity": "double"
+  }
+  c_FlyingSortTile: "FlyingSortTile" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+FlyingSortTile(from, to, color, fromLayer, toLayer, progress, arcFactor, flipAngle)": ""
+    "+from": "String"
+    "+to": "String"
+    "+color": "SortTileColorVisual"
+    "+fromLayer": "int"
+    "+toLayer": "int"
+    "+progress": "double"
+    "+arcFactor": "double"
+    "+flipAngle": "double"
+  }
+  c_PlacingSortStack: "PlacingSortStack" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PlacingSortStack(cell: String, stack: SortStackVisual, dropFactor: double, scaleY: double)": ""
+    "+cell": "String"
+    "+stack": "SortStackVisual"
+    "+dropFactor": "double"
+    "+scaleY": "double"
+  }
+  c_SortAnimationPainter: "SortAnimationPainter\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortAnimationPainter(geometry, timeline, progress, cellPainter, colors, symbols)": ""
+    "+geometry": "BoardGeometry<String>"
+    "+timeline": "SortMoveTimeline"
+    "+progress": "double"
+    "+cellPainter": "CellPainter<SortStackVisual>"
+    "+colors": "HexaColors"
+    "+symbols": "TileSymbolPainter"
+    "-static const _squashExpandFactor": "double"
+    "-static const _shadowArcFade": "double"
+    "-static const _shadowArcShrink": "double"
+    "-static const _minFlipScale": "double"
+    "-static const _backfaceDarkenFactor": "double"
+    "-static const _goalLayerPad": "double"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "-_paintPlacing(canvas: Canvas)": "void"
+    "-_paintFlying(canvas: Canvas)": "void"
+    "-_paintClearingGoal(canvas: Canvas)": "void"
+    "+shouldRepaint(oldDelegate: SortAnimationPainter)": "bool"
+  }
+  c_SortCellPainter: "SortCellPainter\nCellPainter<SortStackVisual>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortCellPainter(colors: HexaColors, symbols: TileSymbolPainter)": ""
+    "+colors": "HexaColors"
+    "+symbols": "TileSymbolPainter"
+    "-static const _emptyStrokeFactor": "double"
+    "-static const _emptyStrokeAlpha": "double"
+    "-static const _maxLabelCache": "int"
+    "-static _labelCache": "Map<(int, double, int), TextPainter>"
+    "+paintPolygon(canvas: Canvas, polygon: List<Offset>, outline: Path, content: SortStackVisual?)": "void"
+    "-_paintTop(canvas: Canvas, center: Offset, cellHeight: double, content: SortStackVisual)": "void"
+    "+static paintSymbol(canvas, center, cellHeight, colorName, colors, symbols, scale?)": "void"
+    "+static paintHeightLabel(canvas: Canvas, center: Offset, cellHeight: double, height: int, colors: HexaColors, opacity?: double)": "void"
+    "+paintCell(canvas: Canvas, outline: Path, content: SortStackVisual?)": "void"
+  }
+  c_SortDiscPainter: "«abstract» SortDiscPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-static const _compressionSlope": "double"
+    "-static const _shadowThicknessFactor": "double"
+    "-static const _sideEdgeStrokeWidth": "double"
+    "-static const _sideEdgeAlpha": "double"
+    "-static const _topHighlightAlpha": "double"
+    "-static const _maxDarkenCache": "int"
+    "-static _darkenCache": "Map<(int, double), Color>"
+    "+static darken(color: Color, amount?: double)": "Color"
+    "+static layerOffset(index: int, cellHeight: double)": "double"
+    "+static polygonBounds(polygon: List<Offset>)": "Rect"
+    "+static polygonCentroid(polygon: List<Offset>)": "Offset"
+    "+static shiftPolygon(polygon: List<Offset>, delta: Offset)": "List<Offset>"
+    "+static paintShadow(canvas: Canvas, polygon: List<Offset>, colors: HexaColors, opacity?: double, scale?: double, offset?: Offset)": "void"
+    "+static paintDisc(canvas: Canvas, polygon: List<Offset>, fillColor: Color, colors: HexaColors, thickness: double, drawShadow?: bool, opacity?: double)": "void"
+  }
+  c_SortEventSounds: "SortEventSounds\nEventSounds<SortEventVisual>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortEventSounds()": ""
+    "+soundOf(event: GameEventViewModel<SortEventVisual>)": "SoundId?"
+    "+get sounds": "Iterable<SoundId>"
+  }
+  c_SortGameScreen: "SortGameScreen\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortGameScreen(presenter: ISortGamePresenter, layout: TopologyLayout<String>, sounds: EventSounds<SortEventVisual>, howToPlay: HowToPlay, key?: Key?)": ""
+    "+presenter": "ISortGamePresenter"
+    "+sounds": "EventSounds<SortEventVisual>"
+    "+howToPlay": "HowToPlay"
+    "+layout": "TopologyLayout<String>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SortKeys: "«abstract» SortKeys" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const goals": "ValueKey<String>"
+    "+static const victoryBest": "ValueKey<String>"
+    "+static const tray": "ValueKey<String>"
+  }
+  c_SortModifiersLayer: "SortModifiersLayer\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortModifiersLayer(geometry, board, stacks, wasps, covered, honeyCells, notice?, key?)": ""
+    "-static const _waspAsset": "String"
+    "-static const _coveredAsset": "String"
+    "-static const _honeyAsset": "String"
+    "-static const _countdownSize": "double"
+    "-static const _honeyCenterSize": "double"
+    "-static const _honeyCornerSize": "double"
+    "-static const _honeyCorner": "Offset"
+    "-static const _waspCorner": "Offset"
+    "+geometry": "BoardGeometry<String>"
+    "+board": "Widget"
+    "+stacks": "BoardSurface<String, SortStackVisual>"
+    "+wasps": "Map<String, int>"
+    "+covered": "Map<String, int>"
+    "+honeyCells": "Set<String>"
+    "+notice": "SortCountdownChangedVisual?"
+    "+build(context: BuildContext)": "Widget"
+    "-_marker(context: BuildContext, cell: String, asset: String, label: String, offset?: Offset, share?: double, remaining?: int?)": "Widget"
+    "-_labelDecoration(context: BuildContext)": "BoxDecoration"
+  }
+  c_SortMoveTimeline: "SortMoveTimeline\nMoveTimeline<String, SortStackVisual, GameEventViewModel<SortEventVisual>>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-SortMoveTimeline._(_phases, duration, cues, hasReducedMotionTiming)": ""
+    "+static of(previousBoard, currentBoard, events, reduceMotion?)": "SortMoveTimeline?"
+    "+duration": "Duration"
+    "+cues": "List<TimelineCue<GameEventViewModel<SortEventVisual>>>"
+    "+hasReducedMotionTiming": "bool"
+    "-_phases": "List<_SortPhase>"
+    "-_phaseAt(t: double)": "_SortPhase"
+    "+boardAt(t: double)": "BoardSurface<String, SortStackVisual>"
+    "+hiddenCellsAt(t: double)": "Set<String>"
+    "+placingStackAt(t: double)": "PlacingSortStack?"
+    "+flyingTilesAt(t: double)": "List<FlyingSortTile>"
+    "+clearingGoalAt(t: double)": "ClearingSortGoal?"
+    "+noticeAt(t: double)": "SortCountdownChangedVisual?"
+    "+countdownsAt(extra: SortExtraVisual, t: double)": "(Map<String, int>, Map<String, int>)"
+    "-static _withCells(surface: BoardSurface<String, SortStackVisual>, updates: Map<String, SortStackVisual?>)": "BoardSurface<String, SortStackVisual>"
+    "-static _beforePlace(board: BoardSurface<String, SortStackVisual>, placed: SortStackPlacedVisual)": "BoardSurface<String, SortStackVisual>?"
+    "-static _beforeTransfer(board: BoardSurface<String, SortStackVisual>, transfer: SortStackTransferredVisual)": "BoardSurface<String, SortStackVisual>?"
+    "-static _beforeGoal(board: BoardSurface<String, SortStackVisual>, goal: SortGoalCompletedVisual)": "BoardSurface<String, SortStackVisual>?"
+    "-static _withBlock(stack: SortStackVisual?, color: SortTileColorVisual, count: int)": "SortStackVisual"
+    "-static _stack(tiles: Iterable<SortTileColorVisual>)": "SortStackVisual?"
+  }
+  c_SortTray: "SortTray\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortTray(stack: SortStackVisual, cellKey: String, layout: TopologyLayout<String>, key?: Key?)": ""
+    "+stack": "SortStackVisual"
+    "+cellKey": "String"
+    "+layout": "TopologyLayout<String>"
+    "-static const _topHeadroom": "double"
+    "-static const _bottomHeadroom": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__GoalPhase: "_GoalPhase\n_SortPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_GoalPhase(goal: SortGoalCompletedVisual, afterBoard: BoardSurface<String, SortStackVisual>, baseLayer: int, start: double, end: double)": ""
+    "+goal": "SortGoalCompletedVisual"
+    "+afterBoard": "BoardSurface<String, SortStackVisual>"
+    "+baseLayer": "int"
+    "+boardAt(t: double)": "BoardSurface<String, SortStackVisual>"
+    "-static const _flashPeak": "double"
+    "-static const _flashDecay": "double"
+    "-static const _maxFlashOpacity": "double"
+    "+snapshotAt(t: double)": "ClearingSortGoal"
+  }
+  c__Goals: "_Goals\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Goals(met: int, goals: int)": ""
+    "+met": "int"
+    "+goals": "int"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__NoticePhase: "_NoticePhase\n_StillPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_NoticePhase(notice: SortCountdownChangedVisual, board: BoardSurface<String, SortStackVisual>, start: double, end: double)": ""
+    "+notice": "SortCountdownChangedVisual"
+  }
+  c__PlacePhase: "_PlacePhase\n_SortPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_PlacePhase(placed: SortStackPlacedVisual, afterBoard: BoardSurface<String, SortStackVisual>, start: double, end: double)": ""
+    "+placed": "SortStackPlacedVisual"
+    "+afterBoard": "BoardSurface<String, SortStackVisual>"
+    "+hiddenCells": "Set<String>"
+    "+boardAt(t: double)": "BoardSurface<String, SortStackVisual>"
+    "-static const _dropShare": "double"
+    "-static const _bounceShare": "double"
+    "+snapshotAt(t: double)": "PlacingSortStack"
+  }
+  c__PreparedFlyingTile: "_PreparedFlyingTile" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_PreparedFlyingTile(colorName, center, cellHeight, flipScale, polygon, color, thickness, groundY, altitude, toLayer)": ""
+    "+colorName": "String"
+    "+center": "Offset"
+    "+cellHeight": "double"
+    "+flipScale": "double"
+    "+polygon": "List<Offset>"
+    "+color": "Color"
+    "+thickness": "double"
+    "+groundY": "double"
+    "+altitude": "double"
+    "+toLayer": "int"
+  }
+  c__RawGoalPhase: "_RawGoalPhase\n_RawPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_RawGoalPhase(event, goal, beforeBoard, afterBoard, baseLayer, duration)": ""
+    "+goal": "SortGoalCompletedVisual"
+    "+baseLayer": "int"
+    "+bake(start: double, end: double)": "_SortPhase"
+  }
+  c__RawNoticePhase: "_RawNoticePhase\n_RawPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_RawNoticePhase(event, notice, beforeBoard, afterBoard, duration)": ""
+    "+notice": "SortCountdownChangedVisual"
+    "+bake(start: double, end: double)": "_SortPhase"
+  }
+  c__RawPhase: "«sealed» _RawPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_RawPhase(event, beforeBoard, afterBoard, duration)": ""
+    "+event": "GameEventViewModel<SortEventVisual>"
+    "+beforeBoard": "BoardSurface<String, SortStackVisual>"
+    "+afterBoard": "BoardSurface<String, SortStackVisual>"
+    "+duration": "Duration"
+    "+abstract bake(start: double, end: double)": "_SortPhase"
+  }
+  c__RawPlacePhase: "_RawPlacePhase\n_RawPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_RawPlacePhase(event, placed, beforeBoard, afterBoard, duration)": ""
+    "+placed": "SortStackPlacedVisual"
+    "+bake(start: double, end: double)": "_SortPhase"
+  }
+  c__RawTransferPhase: "_RawTransferPhase\n_RawPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_RawTransferPhase(event, transfer, beforeBoard, afterBoard, originBeforeHeight, destinationBeforeHeight, duration)": ""
+    "+transfer": "SortStackTransferredVisual"
+    "+originBeforeHeight": "int"
+    "+destinationBeforeHeight": "int"
+    "+bake(start: double, end: double)": "_SortPhase"
+  }
+  c__SortPhase: "«sealed» _SortPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SortPhase(start: double, end: double)": ""
+    "+start": "double"
+    "+end": "double"
+    "+get hiddenCells": "Set<String>"
+    "+localT(t: double)": "double"
+    "+abstract boardAt(t: double)": "BoardSurface<String, SortStackVisual>"
+  }
+  c__StillPhase: "_StillPhase\n_SortPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_StillPhase(board: BoardSurface<String, SortStackVisual>, start: double, end: double)": ""
+    "+board": "BoardSurface<String, SortStackVisual>"
+    "+boardAt(t: double)": "BoardSurface<String, SortStackVisual>"
+  }
+  c__TransferPhase: "_TransferPhase\n_SortPhase" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_TransferPhase(transfer, beforeBoard, originBeforeHeight, destinationBeforeHeight, duration, start, end)": ""
+    "+transfer": "SortStackTransferredVisual"
+    "+beforeBoard": "BoardSurface<String, SortStackVisual>"
+    "+originBeforeHeight": "int"
+    "+destinationBeforeHeight": "int"
+    "+duration": "Duration"
+    "-_lastKey": "(int, int)?"
+    "-_lastBoard": "BoardSurface<String, SortStackVisual>?"
+    "-get _intervalShare": "double"
+    "-get _flightShare": "double"
+    "+boardAt(t: double)": "BoardSurface<String, SortStackVisual>"
+    "+flyingAt(t: double)": "List<FlyingSortTile>"
+  }
+  ref_ClearingSortGoal_SortTileColorVisual: "SortTileColorVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FlyingSortTile_SortTileColorVisual: "SortTileColorVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlacingSortStack_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_AppColors: "AppColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_BoardGeometry: "BoardGeometry\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_CellPainter: "CellPainter\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_CellsPainter: "CellsPainter\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_SortTileColorVisual: "SortTileColorVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortAnimationPainter_TileSymbolPainter: "TileSymbolPainter\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_AppColors: "AppColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_CellPainter: "CellPainter\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_SortTileColorVisual: "SortTileColorVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCellPainter_TileSymbolPainter: "TileSymbolPainter\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortDiscPainter_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortDiscPainter_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortDiscPainter_TileSymbolPainter: "TileSymbolPainter\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_AppSounds: "AppSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_EventSounds: "EventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_GameEventViewModel: "GameEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortCountdownChangedVisual: "SortCountdownChangedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortEventVisual: "SortEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortGoalCompletedVisual: "SortGoalCompletedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortStackDiscardedVisual: "SortStackDiscardedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortStackOfferedVisual: "SortStackOfferedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortStackPlacedVisual: "SortStackPlacedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortStackRemovedVisual: "SortStackRemovedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortStackTransferredVisual: "SortStackTransferredVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SortStacksSwappedVisual: "SortStacksSwappedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_SoundId: "SoundId\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEventSounds_VariantEventViewModel: "VariantEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_EventSounds: "EventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_GameEndings: "GameEndings\nInfraestructura · pantalla de partida" { link: "game_ui-salidas.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_GameEventViewModel: "GameEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_GamePage: "GamePage\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_GameViewReady: "GameViewReady\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_HowToPlay: "HowToPlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_IGamePresenter: "IGamePresenter\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_ISortGamePresenter: "ISortGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_MoveOverlay: "MoveOverlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SheetBody: "SheetBody\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SheetChip: "SheetChip\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SheetData: "SheetData\nInfraestructura · pantalla de partida" { link: "game_ui-salidas.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SheetNote: "SheetNote\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SheetStat: "SheetStat\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SheetStats: "SheetStats\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SortEventVisual: "SortEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SortExtraVisual: "SortExtraVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SortPreviewVisual: "SortPreviewVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_TileSymbolScope: "TileSymbolScope\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_TopologyLayout: "TopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_groupedNumber: "groupedNumber\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGameScreen_scoreText: "scoreText\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_BoardGeometry: "BoardGeometry\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_SortCountdownChangedVisual: "SortCountdownChangedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_SortCountdownKindVisual: "SortCountdownKindVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortModifiersLayer_inkMapperOf: "inkMapperOf\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_AppMotion: "AppMotion\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_GameEventViewModel: "GameEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_MoveTimeline: "MoveTimeline\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortCountdownChangedVisual: "SortCountdownChangedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortCountdownKindVisual: "SortCountdownKindVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortEventVisual: "SortEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortExtraVisual: "SortExtraVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortGoalCompletedVisual: "SortGoalCompletedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStackDiscardedVisual: "SortStackDiscardedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStackOfferedVisual: "SortStackOfferedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStackPlacedVisual: "SortStackPlacedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStackRemovedVisual: "SortStackRemovedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStackTransferredVisual: "SortStackTransferredVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortStacksSwappedVisual: "SortStacksSwappedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_SortTileColorVisual: "SortTileColorVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_TimelineCue: "TimelineCue\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMoveTimeline_VariantEventViewModel: "VariantEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortTray_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortTray_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortTray_ShapeView: "ShapeView\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortTray_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortTray_TileSymbolScope: "TileSymbolScope\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortTray_TopologyLayout: "TopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GoalPhase_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GoalPhase_SortGoalCompletedVisual: "SortGoalCompletedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GoalPhase_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Goals_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Goals_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Goals_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Goals_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Goals_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NoticePhase_SortCountdownChangedVisual: "SortCountdownChangedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PlacePhase_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PlacePhase_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PlacePhase_SortStackPlacedVisual: "SortStackPlacedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PlacePhase_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawGoalPhase_SortGoalCompletedVisual: "SortGoalCompletedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawNoticePhase_SortCountdownChangedVisual: "SortCountdownChangedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawPhase_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawPhase_GameEventViewModel: "GameEventViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawPhase_SortEventVisual: "SortEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawPhase_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawPlacePhase_SortStackPlacedVisual: "SortStackPlacedVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RawTransferPhase_SortStackTransferredVisual: "SortStackTransferredVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SortPhase_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SortPhase_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__StillPhase_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__StillPhase_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TransferPhase_AppMotion: "AppMotion\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TransferPhase_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TransferPhase_SortStackTransferredVisual: "SortStackTransferredVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TransferPhase_SortStackVisual: "SortStackVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TransferPhase_SortTileColorVisual: "SortTileColorVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ClearingSortGoal -> ref_ClearingSortGoal_SortTileColorVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FlyingSortTile -> ref_FlyingSortTile_SortTileColorVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlacingSortStack -> ref_PlacingSortStack_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_AppColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_BoardGeometry: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_CellPainter: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_CellsPainter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> c_ClearingSortGoal: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> c_FlyingSortTile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_HexaColors: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> c_PlacingSortStack: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> c_SortCellPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> c_SortDiscPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> c_SortMoveTimeline: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_SortTileColorVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortAnimationPainter -> ref_SortAnimationPainter_TileSymbolPainter: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortAnimationPainter -> c__PreparedFlyingTile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCellPainter -> ref_SortCellPainter_AppColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCellPainter -> ref_SortCellPainter_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCellPainter -> ref_SortCellPainter_CellPainter: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortCellPainter -> ref_SortCellPainter_HexaColors: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortCellPainter -> ref_SortCellPainter_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCellPainter -> c_SortDiscPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCellPainter -> ref_SortCellPainter_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortCellPainter -> ref_SortCellPainter_SortTileColorVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCellPainter -> ref_SortCellPainter_TileSymbolPainter: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortDiscPainter -> ref_SortDiscPainter_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortDiscPainter -> ref_SortDiscPainter_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortDiscPainter -> ref_SortDiscPainter_TileSymbolPainter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_AppSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_EventSounds: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortEventSounds -> ref_SortEventSounds_GameEventViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortCountdownChangedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortEventVisual: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortEventSounds -> ref_SortEventSounds_SortGoalCompletedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortStackDiscardedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortStackOfferedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortStackPlacedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortStackRemovedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortStackTransferredVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SortStacksSwappedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_SoundId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEventSounds -> ref_SortEventSounds_VariantEventViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_BoardSurface: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_EventSounds: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGameScreen -> ref_SortGameScreen_GameEndings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_GameEventViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_GamePage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _movesAndScore"; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_GameViewReady: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_HowToPlay: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGameScreen -> ref_SortGameScreen_IGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_ISortGamePresenter: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGameScreen -> ref_SortGameScreen_LevelAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_MoveOverlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SheetBody: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SheetChip: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SheetData: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SheetNote: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SheetStat: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _movesAndScore"; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SheetStats: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _movesAndScore"; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> c_SortAnimationPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> c_SortCellPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SortEventVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGameScreen -> ref_SortGameScreen_SortExtraVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> c_SortKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> c_SortModifiersLayer: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> c_SortMoveTimeline: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SortPreviewVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_SortStackVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> c_SortTray: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_TileSymbolScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_TopologyLayout: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGameScreen -> c__Goals: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_groupedNumber: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGameScreen -> ref_SortGameScreen_scoreText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _movesAndScore"; target-arrowhead.shape: arrow }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_BoardGeometry: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_SortCountdownChangedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_SortCountdownKindVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortModifiersLayer -> ref_SortModifiersLayer_inkMapperOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_BoardSurface: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c_ClearingSortGoal: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c_FlyingSortTile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_GameEventViewModel: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_MoveTimeline: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortMoveTimeline -> c_PlacingSortStack: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortCountdownChangedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortCountdownKindVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortEventVisual: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortExtraVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortGoalCompletedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStackDiscardedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStackOfferedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStackPlacedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStackRemovedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStackTransferredVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStackVisual: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortStacksSwappedVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_SortTileColorVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_TimelineCue: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SortMoveTimeline -> ref_SortMoveTimeline_VariantEventViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__GoalPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__NoticePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__PlacePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__RawGoalPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__RawNoticePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__RawPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__RawPlacePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__RawTransferPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__SortPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SortMoveTimeline -> c__StillPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMoveTimeline -> c__TransferPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> ref_SortTray_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> ref_SortTray_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> ref_SortTray_ShapeView: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> c_SortCellPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> c_SortKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> ref_SortTray_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortTray -> ref_SortTray_TileSymbolScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortTray -> ref_SortTray_TopologyLayout: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__GoalPhase -> ref__GoalPhase_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__GoalPhase -> c_ClearingSortGoal: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GoalPhase -> ref__GoalPhase_SortGoalCompletedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__GoalPhase -> ref__GoalPhase_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__GoalPhase -> c__SortPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__Goals -> ref__Goals_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Goals -> ref__Goals_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Goals -> ref__Goals_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Goals -> ref__Goals_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Goals -> ref__Goals_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Goals -> c_SortKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NoticePhase -> ref__NoticePhase_SortCountdownChangedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__NoticePhase -> c__StillPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__PlacePhase -> ref__PlacePhase_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PlacePhase -> ref__PlacePhase_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__PlacePhase -> c_PlacingSortStack: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PlacePhase -> ref__PlacePhase_SortStackPlacedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__PlacePhase -> ref__PlacePhase_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__PlacePhase -> c__SortPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__RawGoalPhase -> ref__RawGoalPhase_SortGoalCompletedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawGoalPhase -> c__GoalPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawGoalPhase -> c__RawPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__RawGoalPhase -> c__SortPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawNoticePhase -> ref__RawNoticePhase_SortCountdownChangedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawNoticePhase -> c__NoticePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawNoticePhase -> c__RawPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__RawNoticePhase -> c__SortPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawPhase -> ref__RawPhase_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawPhase -> ref__RawPhase_GameEventViewModel: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawPhase -> ref__RawPhase_SortEventVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawPhase -> ref__RawPhase_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawPhase -> c__SortPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawPlacePhase -> ref__RawPlacePhase_SortStackPlacedVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawPlacePhase -> c__PlacePhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawPlacePhase -> c__RawPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__RawPlacePhase -> c__SortPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawTransferPhase -> ref__RawTransferPhase_SortStackTransferredVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RawTransferPhase -> c__RawPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__RawTransferPhase -> c__SortPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RawTransferPhase -> c__TransferPhase: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SortPhase -> ref__SortPhase_BoardSurface: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SortPhase -> ref__SortPhase_SortStackVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__StillPhase -> ref__StillPhase_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__StillPhase -> ref__StillPhase_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__StillPhase -> c__SortPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__TransferPhase -> ref__TransferPhase_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TransferPhase -> ref__TransferPhase_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__TransferPhase -> c_FlyingSortTile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TransferPhase -> c_SortMoveTimeline: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TransferPhase -> ref__TransferPhase_SortStackTransferredVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__TransferPhase -> ref__TransferPhase_SortStackVisual: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__TransferPhase -> ref__TransferPhase_SortTileColorVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TransferPhase -> c__SortPhase: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

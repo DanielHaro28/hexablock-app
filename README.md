@@ -110,51 +110,64 @@ The [composition root](https://github.com/DanielHaro28/hexablock-app/blob/main/a
 
 ## Architecture
 
-[![HexaBlock layers and external services](docs/diagrams/d2/architecture.svg)](docs/diagrams/d2/architecture.svg)
+[![Honeycomb Buzzle layers, classes and external services](docs/diagrams/d2/architecture.svg)](docs/diagrams/d2/architecture.svg?raw=true)
 
-[Open the Clean Architecture diagram](docs/diagrams/d2/architecture.svg) · [Browse dependencies by class](docs/diagrams/d2/dependencies.md) · [Dart extractor](docs/diagrams/d2/boundaries.dart) · [SVG generator](docs/diagrams/d2/architecture.py)
+[Architecture SVG](docs/diagrams/d2/architecture.svg?raw=true) · [Cross-layer references](docs/diagrams/d2/dependencies.md) · [Class model extractor](docs/diagrams/d2/model.dart) · [Generator](docs/diagrams/d2/render.py) · [Ring layout](docs/diagrams/d2/rings.py)
 
-Read each sector from the outside in. The arrows connect groups of responsibilities. The four corner panels summarize shared components. Dark labels show example integrations, which several sectors can share. The diagram groups all use cases and omits the `UseCase` suffix. The linked index lists individual static references, including those in top-level functions.
+Each box is one class or port. It sits in the ring of its layer and in the sector of its feature, so a feature reads inward from infrastructure through adapters and application to the domain. For example, `DriftProgressStorage` implements the adapter interface `ProgressStorage`, `LocalProgressRepository` uses that interface and implements the application port `IProgressRepository`, and `SaveProgressUseCase` uses the port. Every architecture arrow is solid and means "uses" (`usa`), including implemented ports. Light green boxes are ports. The dark boxes outside the rings are the integrations the code calls directly: the API through Dio, SQLite through Drift, secure storage, shared preferences, connectivity and audio. To keep lines apart, the drawing joins classes of the same sector in adjacent rings. The viewer below lists every relationship of each class.
 
 A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which plays it on the typed `GameSession` held by `ActiveGameSession`. The engine asks the current rules to resolve the turn. `GameProjector` turns the result into engine-free projections, and the variant's presenter maps them to the view models the screen draws. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
 
+### Diagram viewer
+
+**[Download the searchable diagram viewer](docs/diagrams/d2/index.html?raw=true)** and open it in a browser. It works offline; GitHub does not run JavaScript in a README. Search a class by name or click a box to zoom in. The side panel shows the class's layer, module and part, its attributes and methods with full signatures, and its outgoing and incoming relationships. Follow a relationship to another class and use **Volver** to return. The layer buttons show each general view. Drag to pan, scroll to zoom and select **Ajustar** to reset the view. **Abrir su diagrama de clases** opens the class detail when the viewer runs from a clone of the repository.
+
 ### Class diagrams by layer
 
-Each diagram groups classes by module and shows relationships within its layer. Open the SVG in a separate tab and zoom in to read members. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. A class that implements an interface from another layer names it in its header, as in `«implementa IProgressRepository»`. Diamonds mark aggregation (open) or composition (filled).
+Each layer has a general view and one UML detail per part. The general view shows the modules of the layer, their parts with the number of classes, and how many relationships go from one module to another. Open the SVG and click a part to open its detail. A detail shows every class, enum, mixin, extension and public top-level function of the part with its attributes, constructors, methods, getters and setters, types, parameters, generics and visibility (`+` public, `-` private). It draws every relationship that starts in the part. A long parameter list keeps only the parameter names, and the viewer shows the full signature.
+
+| UML relationship | Symbol and example |
+|---|---|
+| Association | A solid line with an open arrow points to the type a field holds, with its multiplicity, as in `GameSnapshot` → `GamePowersSnapshot` (`0..1`). |
+| Dependency | A dashed line with an open arrow points to a type used only in signatures or code, as in `ApplyMoveUseCase` ⇢ `RejectedMove`. |
+| Aggregation | A hollow diamond marks the whole. `ShopCatalog` groups `ShopItem` values that exist on their own. |
+| Composition | A filled diamond marks the owner. `GameSession` creates and keeps its `GameEngine`. |
+| Inheritance | A solid line ends in a hollow triangle at the superclass, as in `PlayingPhase` → `GamePhase`. |
+| Interface implementation | A dashed line ends in a hollow triangle at the interface, as in `LocalProgressRepository` ⇢ `IProgressRepository`. |
+
+A **gray box** stands for a class of another part, module or layer. It names the class, its layer and module, and clicking it opens the detail that defines it. When other parts are the only users of a class, its detail shows those callers in gray. Diamonds come from reviewed pairs in `render.py`, and the generator checks that a field of the owner still holds each part.
 
 #### 1 · Domain
 
-Board geometry, turn rules, game phases, history and the four variant families.
+The engine (game, board, session, strategies, undo and time), the hexagonal topology and the four variant families.
 
-[![1 · Domain class diagram](docs/diagrams/d2/01-domain.svg)](docs/diagrams/d2/01-domain.svg)
-
-[Domain SVG](docs/diagrams/d2/01-domain.svg) · [D2](docs/diagrams/d2/01-domain.d2)
+[![1 · Domain: modules and parts](docs/diagrams/d2/01-domain.svg)](docs/diagrams/d2/01-domain.svg?raw=true)
 
 #### 2 · Application
 
-Commands, use cases, ports and aspects in `hexa_application`, plus the active game session, its lifecycle and progress coordinators, and the presentation projections.
+Use cases, ports and aspects in `hexa_application`, plus the active game session, its lifecycle and progress coordinators, the projections, the account, the economy and the errors.
 
-[![2 · Application class diagram](docs/diagrams/d2/02-application.svg)](docs/diagrams/d2/02-application.svg)
-
-[Application SVG](docs/diagrams/d2/02-application.svg) · [D2](docs/diagrams/d2/02-application.d2)
+[![2 · Application: modules and parts](docs/diagrams/d2/02-application.svg)](docs/diagrams/d2/02-application.svg?raw=true)
 
 #### 3 · Interface adapters
 
-Cubit presenters, game presenters and view models per variant, local repositories over storage interfaces, state codecs, level mappers and HTTP gateways.
+Cubit presenters, game presenters and view models per variant, local repositories over storage interfaces, state codecs, JSON mappers and HTTP gateways.
 
-[![3 · Interface adapters class diagram](docs/diagrams/d2/03-adapters.svg)](docs/diagrams/d2/03-adapters.svg)
-
-[Adapters SVG](docs/diagrams/d2/03-adapters.svg) · [D2](docs/diagrams/d2/03-adapters.d2)
+[![3 · Interface adapters: modules and parts](docs/diagrams/d2/03-adapters.svg)](docs/diagrams/d2/03-adapters.svg?raw=true)
 
 #### 4 · Frameworks and infrastructure
 
-Flutter screens, variant registration, storage drivers (Drift, assets, preferences, secure storage and the in-memory set), platform and network implementations. Design-system widgets are left out.
+Composition and game registration, Flutter screens and components, the theme, storage drivers (Drift and the in-memory set), audio, network and platform.
 
-[![4 · Frameworks and infrastructure class diagram](docs/diagrams/d2/04-frameworks.svg)](docs/diagrams/d2/04-frameworks.svg)
-
-[Frameworks SVG](docs/diagrams/d2/04-frameworks.svg) · [D2](docs/diagrams/d2/04-frameworks.d2)
+[![4 · Frameworks and infrastructure: modules and parts](docs/diagrams/d2/04-frameworks.svg)](docs/diagrams/d2/04-frameworks.svg?raw=true)
 
 Source dependencies point inward. For example, `HttpProgressGateway` implements the application port `IProgressGateway` and uses the adapter interface `ApiClient`. The outer layer supplies `DioApiClient` or `OfflineApiClient`. The [architecture check](tool/check_architecture.dart) guards the package boundaries.
+
+### Data model
+
+[![Local SQLite tables, keys and foreign keys](docs/diagrams/d2/datos.svg)](docs/diagrams/d2/datos.svg?raw=true)
+
+The app stores eight Drift tables in SQLite (schema version 5): `profiles`, `level_results`, `records`, `saved_games`, `downloaded_levels`, `level_sync_cursors`, `spend_entries` and `wallet_snapshots`. Every table that belongs to a profile references `profiles.id` and is deleted with it. The diagram is generated from [`app_database.dart`](app/lib/frameworks/persistence/app_database.dart). [Data architecture details](docs/architecture/ARQ-04-APP-DATOS.md)
 
 ## Generic engine
 
@@ -271,12 +284,10 @@ For a quick check of the shared engine, run `(cd packages/hexa_engine && flutter
 - [Extension guide](docs/EXTENSIBILITY.md) and [engineering decisions](docs/DECISIONES.md)
 - [Project documentation index](docs/README.md) and [backend repository](https://github.com/DanielHaro28/hexablock-api)
 
-To regenerate all six linked diagrams, install D2 0.11.0 and Python 3.9+, complete the Flutter setup above and run [`docs/diagrams/d2/render.sh`](docs/diagrams/d2/render.sh) from the repository root. Review the SVGs alongside their editable sources.
-
-The architecture extractor resolves Dart references in production code, skipping generated Drift and localization files. It tracks directly referenced types and member owners, not runtime calls or transitive dependencies. To check the architecture files without rewriting them, run the following from the workspace root after Flutter setup.
+To regenerate the diagrams, install D2 0.11.0 and Python 3.9+, complete the Flutter setup above (including `flutter gen-l10n` in `app/`) and run [`docs/diagrams/d2/render.sh`](docs/diagrams/d2/render.sh) from the repository root. [`model.dart`](docs/diagrams/d2/model.dart) uses the Dart analyzer to extract the declarations, members and relationships of production code, skipping generated Drift and localization files. [`render.py`](docs/diagrams/d2/render.py) writes the D2 sources, the data model, the architecture, the cross-layer index and the viewer, and D2 renders the SVGs. Only [`extensibility.d2`](docs/diagrams/d2/extensibility.d2) is edited by hand. The generator stops if a declaration has no part, a reviewed diamond no longer matches a field, a use case has no sector in the architecture or a file exceeds 1 MB. To check that the generated files are up to date without rewriting them, run the following.
 
 ```sh
-dart docs/diagrams/d2/boundaries.dart | python3 docs/diagrams/d2/architecture.py --check
+sh docs/diagrams/d2/render.sh --check
 ```
 
 ## AI usage documentation

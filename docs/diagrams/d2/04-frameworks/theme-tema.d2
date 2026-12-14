@@ -1,0 +1,329 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › tema › tema" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_AppColors: "«abstract» AppColors" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const invalidPreview": "Color"
+    "+static const previewOpacity": "double"
+    "+static const unknownPiece": "Color"
+    "+static piece(colors: HexaColors, name: String)": "Color"
+  }
+  c_AppMotion: "«abstract» AppMotion" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const place": "Duration"
+    "+static const transfer": "Duration"
+    "+static const rotate": "Duration"
+    "+static const reducedFade": "Duration"
+    "+static const tileInterval": "Duration"
+    "+static const clear": "Duration"
+    "+static const sortModifierNotice": "Duration"
+    "+static const mergePop": "Duration"
+    "+static const spawn": "Duration"
+    "+static const nudge": "Duration"
+    "+static const trayStagger": "Duration"
+    "+static const victoryWave": "Duration"
+    "+static const scoreCount": "Duration"
+    "+static const sheetEnter": "Duration"
+    "+static const notice": "Duration"
+    "+static const splashBlob": "Duration"
+    "+static const splashAbiDelay": "Duration"
+    "+static const splashAbi": "Duration"
+    "+static const splashTextDelay": "Duration"
+    "+static const splashText": "Duration"
+    "+static const loadingStep": "Duration"
+    "+static const splashExit": "Duration"
+    "+static const readError": "Duration"
+    "+static const retryLoading": "Duration"
+    "+static const errorButton": "Duration"
+    "+static const errorButtonStagger": "Duration"
+  }
+  c_AppSizes: "«abstract» AppSizes" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const accentDot": "double"
+    "+static const trayStack": "double"
+    "+static const fitSlot": "Size"
+    "+static const fitPieceShare": "double"
+    "+static const stackHeightShare": "double"
+    "+static const tileSymbolShare": "double"
+    "+static const tileSymbolOpacity": "double"
+    "+static const sortSymbolShare": "double"
+    "+static const sortSymbolRiseShare": "double"
+    "+static const sortHeightDropShare": "double"
+    "+static const stackStrokeWidth": "double"
+    "+static const levelStep": "Size"
+    "+static const levelDotRadius": "double"
+    "+static const levelDotGap": "double"
+    "+static const dragLiftCells": "double"
+    "+static const fallbackCellScale": "double"
+    "+static const dashLength": "double"
+    "+static const dashGap": "double"
+    "+static const sheetHandle": "Size"
+    "+static const powerBarShortScreen": "double"
+    "+static const powerPulseSwell": "double"
+    "+static const eyeMarkStroke": "double"
+    "+static const eyeMarkEdge": "double"
+    "+static const nudgeDistance": "double"
+    "+static const mergePopScale": "double"
+    "+static const placePopScale": "double"
+    "+static const scoreBumpScale": "double"
+    "+static const sheetSlideOffset": "double"
+    "+static const sortVerticalScale": "double"
+    "+static const sortDiscThicknessShare": "double"
+    "+static const sortLayerStepShare": "double"
+    "+static const sortArcHeightShare": "double"
+    "+static const sortPlaceDropShare": "double"
+    "+static const sortGoalLiftShare": "double"
+    "+static const sortSideDarken": "double"
+    "+static const sortCompressionStart": "int"
+    "+static const sortLandingSquash": "double"
+    "+static const sortShadowOpacity": "double"
+    "+static const desktopShellBreakpoint": "double"
+    "+static const maxAppWidth": "double"
+  }
+  c_HexaBorders: "«abstract» HexaBorders" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const board": "double"
+    "+static const chip": "double"
+    "+static const progress": "double"
+    "+static const icon": "double"
+    "+static const illustration": "double"
+  }
+  c_HexaColors: "HexaColors\nThemeExtension<HexaColors>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaColors(bg, surface, ink, inkSoft, rose, sky, butter, peach, mint, lilac, sage, coral, cellEmpty, cellLocked, scrim, track, handle, tileStroke, … +4)": ""
+    "+static const crema": "HexaColors"
+    "+static const lavanda": "HexaColors"
+    "+static const menta": "HexaColors"
+    "+static const noche": "HexaColors"
+    "+static ofLook(look: String?)": "HexaColors"
+    "+static const looks": "Set<String>"
+    "+static of(context: BuildContext)": "HexaColors"
+    "+bg": "Color"
+    "+surface": "Color"
+    "+ink": "Color"
+    "+inkSoft": "Color"
+    "+rose": "Color"
+    "+sky": "Color"
+    "+butter": "Color"
+    "+peach": "Color"
+    "+mint": "Color"
+    "+lilac": "Color"
+    "+sage": "Color"
+    "+coral": "Color"
+    "+cellEmpty": "Color"
+    "+cellLocked": "Color"
+    "+scrim": "Color"
+    "+track": "Color"
+    "+handle": "Color"
+    "+tileStroke": "Color"
+    "+stackStroke": "Color"
+    "+tileHighlight": "Color"
+    "+hint": "Color"
+    "+blob": "Color"
+    "+get primary": "Color"
+    "+get secondary": "Color"
+    "+get badge": "Color"
+    "+get success": "Color"
+    "+get star": "Color"
+    "+get gameLines": "Color"
+    "+get gameFit": "Color"
+    "+get gameSort": "Color"
+    "+get gameMerge": "Color"
+    "+get merge2": "Color"
+    "+get merge4": "Color"
+    "+get merge8": "Color"
+    "+get merge16": "Color"
+    "+get merge32": "Color"
+    "+get merge64": "Color"
+    "+get merge128": "Color"
+    "+get merge256": "Color"
+    "+copyWith(bg?, surface?, ink?, inkSoft?, rose?, sky?, butter?, peach?, mint?, lilac?, sage?, coral?, cellEmpty?, cellLocked?, scrim?, track?, handle?, … +5)": "HexaColors"
+    "+lerp(other: HexaColors?, t: double)": "HexaColors"
+  }
+  c_HexaRadii: "HexaRadii\nThemeExtension<HexaRadii>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaRadii(cell: double, chip: double, card: double, board: double, pill: double)": ""
+    "+static const standard": "HexaRadii"
+    "+static of(context: BuildContext)": "HexaRadii"
+    "+cell": "double"
+    "+chip": "double"
+    "+card": "double"
+    "+board": "double"
+    "+pill": "double"
+    "+copyWith(cell?: double?, chip?: double?, card?: double?, board?: double?, pill?: double?)": "HexaRadii"
+    "+lerp(other: HexaRadii?, t: double)": "HexaRadii"
+  }
+  c_HexaShadows: "HexaShadows\nThemeExtension<HexaShadows>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaShadows(soft: List<BoxShadow>, pressed: List<BoxShadow>, lifted: List<BoxShadow>)": ""
+    "+static const standard": "HexaShadows"
+    "+static of(context: BuildContext)": "HexaShadows"
+    "+soft": "List<BoxShadow>"
+    "+pressed": "List<BoxShadow>"
+    "+lifted": "List<BoxShadow>"
+    "+copyWith(soft?: List<BoxShadow>?, pressed?: List<BoxShadow>?, lifted?: List<BoxShadow>?)": "HexaShadows"
+    "+lerp(other: HexaShadows?, t: double)": "HexaShadows"
+  }
+  c_HexaSizes: "«abstract» HexaSizes" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const touch": "double"
+    "+static const button": "double"
+    "+static const chip": "double"
+    "+static const topBar": "double"
+    "+static const icon": "double"
+    "+static const chipIcon": "double"
+    "+static const badge": "double"
+  }
+  c_HexaSpacing: "«abstract» HexaSpacing" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const s4": "double"
+    "+static const s8": "double"
+    "+static const s12": "double"
+    "+static const s16": "double"
+    "+static const s24": "double"
+    "+static const s32": "double"
+    "+static const s48": "double"
+    "+static const s64": "double"
+  }
+  c_HexaTheme: "«abstract» HexaTheme" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static crema()": "ThemeData"
+    "+static of(look: String?)": "ThemeData"
+  }
+  c_HexaTypography: "«abstract» HexaTypography" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const displayFamily": "String"
+    "+static const textFamily": "String"
+    "+static const display": "TextStyle"
+    "+static const title": "TextStyle"
+    "+static const subtitle": "TextStyle"
+    "+static const numberSm": "TextStyle"
+    "+static const badge": "TextStyle"
+    "+static const bodyStrong": "TextStyle"
+    "+static const body": "TextStyle"
+    "+static const label": "TextStyle"
+    "+static const noteStrong": "TextStyle"
+    "+static const note": "TextStyle"
+  }
+  c__InkMapper: "_InkMapper\nColorMapper" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_InkMapper(ink: Color)": ""
+    "+ink": "Color"
+    "+substitute(id: String?, elementName: String, attributeName: String, color: Color)": "Color"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_inkMapperOf: "«function» inkMapperOf" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+inkMapperOf(context: BuildContext)": "ColorMapper?"
+  }
+  ref_AppMotion_04_frameworks_components_controles: "_HexaEntranceState\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_components_indicadores: "HexaProgressBar\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_game_ui_controles: "2 clases de\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_game_ui_pagina: "2 clases de\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_screens_cuenta: "4 clases de\nInfraestructura · pantallas" { link: "screens-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_screens_inicio: "_LevelsState\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_variants_ui_fit: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_variants_ui_lines: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_variants_ui_merge: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppMotion_04_frameworks_variants_ui_sort: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_board_ui_navegacion: "HexaBlockApp\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_board_ui_tablero: "3 clases de\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_components_abi: "HexaSheetDialog\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_game_ui_controles: "2 clases de\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_game_ui_pagina: "3 clases de\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_screens_inicio: "2 clases de\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_variants_ui_fit: "4 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_variants_ui_lines: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_variants_ui_merge: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AppSizes_04_frameworks_variants_ui_sort: "6 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_components_controles: "5 clases de\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_components_indicadores: "5 clases de\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_game_ui_controles: "_RoundSwitch\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_game_ui_pagina: "_Panel\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_screens_tienda: "_GameTabs\nInfraestructura · pantallas" { link: "screens-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_variants_ui_fit: "FitTray\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_variants_ui_lines: "_DashedOutline\nInfraestructura · vistas de los juegos" { link: "variants_ui-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_variants_ui_merge: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBorders_04_frameworks_variants_ui_sort: "_Goals\nInfraestructura · vistas de los juegos" { link: "variants_ui-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_components_abi: "3 clases de\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_components_controles: "9 clases de\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_components_indicadores: "7 clases de\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_game_ui_controles: "5 clases de\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_game_ui_pagina: "6 clases de\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_screens_ajustes: "9 clases de\nInfraestructura · pantallas" { link: "screens-ajustes.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_screens_cuenta: "7 clases de\nInfraestructura · pantallas" { link: "screens-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_screens_inicio: "8 clases de\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_screens_tienda: "11 clases de\nInfraestructura · pantallas" { link: "screens-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_variants_ui_fit: "4 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_variants_ui_lines: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_variants_ui_merge: "MergeModifiersStatus\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSpacing_04_frameworks_variants_ui_sort: "2 clases de\nInfraestructura · vistas de los juegos" { link: "variants_ui-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AppColors -> c_HexaColors: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTheme -> c_HexaColors: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTheme -> c_HexaRadii: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTheme -> c_HexaShadows: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTheme -> c_HexaSizes: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTheme -> c_HexaTypography: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__InkMapper -> c_HexaColors: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_inkMapperOf -> c_HexaColors: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_inkMapperOf -> c__InkMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_components_controles -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_components_indicadores -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_game_ui_controles -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_game_ui_pagina -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_screens_cuenta -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_screens_inicio -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_variants_ui_fit -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_variants_ui_lines -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_variants_ui_merge -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppMotion_04_frameworks_variants_ui_sort -> c_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_board_ui_navegacion -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_board_ui_tablero -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_components_abi -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_game_ui_controles -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_game_ui_pagina -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_screens_inicio -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_variants_ui_fit -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_variants_ui_lines -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_variants_ui_merge -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_AppSizes_04_frameworks_variants_ui_sort -> c_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_components_controles -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_components_indicadores -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_game_ui_controles -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_game_ui_pagina -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_screens_tienda -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_variants_ui_fit -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_variants_ui_lines -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_variants_ui_merge -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaBorders_04_frameworks_variants_ui_sort -> c_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_components_abi -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_components_controles -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_components_indicadores -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_game_ui_controles -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_game_ui_pagina -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_screens_ajustes -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_screens_cuenta -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_screens_inicio -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_screens_tienda -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_variants_ui_fit -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_variants_ui_lines -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_variants_ui_merge -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_HexaSpacing_04_frameworks_variants_ui_sort -> c_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

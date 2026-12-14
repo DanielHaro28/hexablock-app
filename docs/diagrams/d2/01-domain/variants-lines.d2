@@ -1,0 +1,490 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_variants › Hexa Lines" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_HexaLinesFactory: "HexaLinesFactory<C extends Coord>\nVariantFamily<C, PieceColor, LinesMove<C>, LinesState<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaLinesFactory(topology: GridTopology<C>, config: LinesConfig<C>, maxPowers?: int)": ""
+    "-_source": "IPieceSource<LinesPiece<C>>"
+    "-_emptyBoard": "Board<C, PieceColor>"
+    "-_monoColor": "PieceColor"
+    "-_modifiers": "LinesModifiers?"
+    "+maxPowers": "int"
+    "-_scoring": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+    "-static _createScoring<C extends Coord>(values: LinesScoringConfig, modifiers: LinesModifiers?)": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+    "+createRules()": "HexaLinesRules<C>"
+    "+createSession(options: NewGameOptions)": "GameSession<C, PieceColor, LinesMove<C>, LinesState<C>>"
+    "+continueSession(saved: SavedGame<LinesState<C>>)": "GameSession<C, PieceColor, LinesMove<C>, LinesState<C>>"
+  }
+  c_HexaLinesRules: "HexaLinesRules<C extends Coord>\nGameRules<C, PieceColor, LinesMove<C>, LinesState<C>>, IPowerCapable<LinesState<C>, LinesMove<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaLinesRules(_scoring, _source, _monoColor, _maxPowers, modifiers?)": ""
+    "-_scoring": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+    "-_source": "IPieceSource<LinesPiece<C>>"
+    "-_monoColor": "PieceColor"
+    "-_maxPowers": "int"
+    "-_modifiers": "LinesModifiers?"
+    "+availablePowers(state: LinesState<C>)": "List<PowerSpec>"
+    "+maxPowers(state: LinesState<C>)": "int"
+    "+powersUsed(state: LinesState<C>)": "int"
+    "+rescuePowers(state: LinesState<C>)": "List<PowerSpec>"
+    "+powerOf(move: LinesMove<C>)": "PowerSpec?"
+    "+validMoves(state: LinesState<C>)": "Iterable<PlacePiece<C>>"
+    "+rejectionOf(state: LinesState<C>, move: LinesMove<C>)": "RejectionReason?"
+    "-_canReplaceTray(state: LinesState<C>)": "bool"
+    "-_canAddDrop(state: LinesState<C>)": "bool"
+    "-_blastArea(board: Board<C, PieceColor>, center: C)": "Iterable<C>"
+    "+apply(state: LinesState<C>, move: LinesMove<C>)": "Step<C, LinesState<C>>"
+    "-_bomb(state: LinesState<C>, cell: C)": "Step<C, LinesState<C>>"
+    "-_replaceTray(state: LinesState<C>)": "LinesState<C>"
+    "-_addDrop(state: LinesState<C>)": "LinesState<C>"
+    "-_monoShape(state: LinesState<C>)": "CellShape<C>"
+    "-_place(state: LinesState<C>, move: PlacePiece<C>)": "Step<C, LinesState<C>>"
+    "+resolve(state: LinesState<C>)": "Step<C, LinesState<C>>"
+    "-_modifierRemovals(state: LinesState<C>, cells: Set<C>)": "Iterable<LinesModifierChanged<C>>"
+    "+afterResolve(state: LinesState<C>)": "Step<C, LinesState<C>>"
+    "-_scored(state: LinesState<C>, events: List<LinesEvent<C>>)": "Step<C, LinesState<C>>"
+    "-_placement(state: LinesState<C>, move: PlacePiece<C>)": "(LinesPiece<C>, Set<C>)?"
+  }
+  c_LineBonus: "LineBonus<C extends Coord>\nIScoringPolicy<LinesState<C>, LinesEvent<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LineBonus(pointsPerCell: int)": ""
+    "+pointsPerCell": "int"
+    "+pointsFor(state: LinesState<C>, events: Iterable<LinesEvent<C>>)": "int"
+  }
+  c_LinesBomb: "LinesBomb<C extends Coord>\nLinesMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesBomb(cell: C)": ""
+    "+static const spec": "PowerSpec"
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesCleared: "LinesCleared<C extends Coord>\nLinesEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesCleared(lines: List<List<C>>, clearedCells: Set<C>, streak: int)": ""
+    "+lines": "List<List<C>>"
+    "+clearedCells": "Set<C>"
+    "+streak": "int"
+    "+operator ==(other: Object)": "bool"
+    "-_sameLines(others: List<List<C>>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesConfig: "LinesConfig<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesConfig(board: ShapeSpec, catalog: List<LinesFamily<C>>, scoring: LinesScoringConfig, modifiers?: LinesModifiers?)": ""
+    "+board": "ShapeSpec"
+    "+catalog": "List<LinesFamily<C>>"
+    "+scoring": "LinesScoringConfig"
+    "+modifiers": "LinesModifiers?"
+  }
+  c_LinesDrop: "LinesDrop<C extends Coord>\nLinesMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesDrop()": ""
+    "+static const spec": "PowerSpec"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesEvent: "«sealed» LinesEvent<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesEvent()": ""
+  }
+  c_LinesFamily: "LinesFamily<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesFamily(shape: Shape<C>, weight: int, color: PieceColor)": ""
+    "+static const maxCells": "int"
+    "+shape": "Shape<C>"
+    "+weight": "int"
+    "+color": "PieceColor"
+  }
+  c_LinesModifier: "«enum» LinesModifier" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+flower": ""
+    "+wax": ""
+    "+ice": ""
+  }
+  c_LinesModifierChanged: "LinesModifierChanged<C extends Coord>\nLinesEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesModifierChanged(modifier: LinesModifier, cell: C, appeared: bool)": ""
+    "+modifier": "LinesModifier"
+    "+cell": "C"
+    "+appeared": "bool"
+  }
+  c_LinesModifierSpawn: "LinesModifierSpawn" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesModifierSpawn(fromScore: int, max: int, chance: int)": ""
+    "+fromScore": "int"
+    "+max": "int"
+    "+chance": "int"
+  }
+  c_LinesModifiers: "LinesModifiers" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesModifiers(flower: LinesModifierSpawn, wax: LinesModifierSpawn, ice: LinesModifierSpawn, flowerPoints: int)": ""
+    "+flower": "LinesModifierSpawn"
+    "+wax": "LinesModifierSpawn"
+    "+ice": "LinesModifierSpawn"
+    "+flowerPoints": "int"
+  }
+  c_LinesMove: "«sealed» LinesMove<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesMove()": ""
+  }
+  c_LinesNewTray: "LinesNewTray<C extends Coord>\nLinesMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesNewTray()": ""
+    "+static const spec": "PowerSpec"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesPiece: "LinesPiece<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesPiece(shape: Shape<C>, color: PieceColor)": ""
+    "+LinesPiece.drop(shape: CellShape<C>, color: PieceColor)": ""
+    "+shape": "Shape<C>"
+    "+color": "PieceColor"
+    "+isDrop": "bool"
+    "+cellsAt(topology: GridTopology<C>, anchor: C)": "Set<C>?"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesPieceSource: "LinesPieceSource<C extends Coord>\nIPieceSource<LinesPiece<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesPieceSource(topology: GridTopology<C>, catalog: List<LinesFamily<C>>)": ""
+    "+static const totalWeight": "int"
+    "-_families": "List<LinesFamily<C>>"
+    "+piecesByFamily": "List<List<LinesPiece<C>>>"
+    "+next(random: Xorshift32)": "(LinesPiece<C>, Xorshift32)"
+    "-_familyAt(roll: int)": "int"
+  }
+  c_LinesPowerApplied: "LinesPowerApplied<C extends Coord>\nLinesEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesPowerApplied(power: PowerSpec, clearedCells?: Iterable<C>)": ""
+    "+power": "PowerSpec"
+    "+clearedCells": "Set<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesScoring: "LinesScoring<C extends Coord>\nIScoringPolicy<LinesState<C>, LinesEvent<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesScoring(_lineBonus: IScoringPolicy<LinesState<C>, LinesEvent<C>>, flowerPoints?: int)": ""
+    "+flowerPoints": "int"
+    "-_lineBonus": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+    "+pointsFor(state: LinesState<C>, events: Iterable<LinesEvent<C>>)": "int"
+  }
+  c_LinesScoringConfig: "LinesScoringConfig" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesScoringConfig(pointsPerLineCell: int, maxStreakMultiplier: int)": ""
+    "+pointsPerLineCell": "int"
+    "+maxStreakMultiplier": "int"
+  }
+  c_LinesState: "LinesState<C extends Coord>\nGameState<C, PieceColor>, IRandomSeeded" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+LinesState(board, tray, random, seed, score?, streak?, powersUsed?, isPowerTurn?, flowers?, wax?, ice?)": ""
+    "+static const traySize": "int"
+    "+board": "Board<C, PieceColor>"
+    "+tray": "List<LinesPiece<C>?>"
+    "+random": "Xorshift32"
+    "+seed": "int"
+    "+score": "int"
+    "+streak": "int"
+    "+powersUsed": "int"
+    "+isPowerTurn": "bool"
+    "+flowers": "Set<C>"
+    "+wax": "Set<C>"
+    "+ice": "Set<C>"
+    "+isOccupied(cell: C)": "bool"
+    "+get emptyCells": "Iterable<C>"
+    "+copyWith(board?, tray?, random?, score?, streak?, powersUsed?, isPowerTurn?, flowers?, wax?, ice?)": "LinesState<C>"
+    "+operator ==(other: Object)": "bool"
+    "-_sameTray(others: List<LinesPiece<C>?>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PieceColor: "PieceColor" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PieceColor(name: String)": ""
+    "+name": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PiecePlaced: "PiecePlaced<C extends Coord>\nLinesEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PiecePlaced(trayIndex: int, cells: Set<C>)": ""
+    "+trayIndex": "int"
+    "+cells": "Set<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PlacePiece: "PlacePiece<C extends Coord>\nLinesMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PlacePiece(trayIndex: int, anchor: C)": ""
+    "+trayIndex": "int"
+    "+anchor": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StreakMultiplier: "StreakMultiplier<C extends Coord>\nIScoringPolicy<LinesState<C>, LinesEvent<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StreakMultiplier(_inner: IScoringPolicy<LinesState<C>, LinesEvent<C>>, maxMultiplier: int)": ""
+    "+maxMultiplier": "int"
+    "-_inner": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+    "+pointsFor(state: LinesState<C>, events: Iterable<LinesEvent<C>>)": "int"
+  }
+  c_TrayRefilled: "TrayRefilled<C extends Coord>\nLinesEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TrayRefilled(pieces: List<LinesPiece<C>>)": ""
+    "+pieces": "List<LinesPiece<C>>"
+    "+operator ==(other: Object)": "bool"
+    "-_samePieces(others: List<LinesPiece<C>>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_drawTray: "«function» drawTray" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+drawTray<C extends Coord>(source: IPieceSource<LinesPiece<C>>, random: Xorshift32, size: int)": "(List<LinesPiece<C>>, Xorshift32)"
+  }
+  c_linesPowerMoveOf: "«function» linesPowerMoveOf" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+linesPowerMoveOf<C extends Coord>(id: String, target: Object?)": "LinesMove<C>?"
+  }
+  ref_HexaLinesFactory_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_GameSession: "GameSession\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_NewGameOptions: "NewGameOptions\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_SavedGame: "SavedGame\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_VariantFamily: "VariantFamily\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesFactory_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_CellShape: "CellShape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_GameRules: "GameRules\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_InvalidMove: "InvalidMove\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_Step: "Step\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesRules_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LineBonus_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LineBonus_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesBomb_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesBomb_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesBomb_PowerTarget: "PowerTarget\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesCleared_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfig_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfig_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesDrop_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesDrop_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesEvent_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesEvent_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesFamily_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesFamily_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesModifierChanged_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesNewTray_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesNewTray_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPieceSource_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPieceSource_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPieceSource_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPieceSource_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPiece_CellShape: "CellShape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPiece_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPiece_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPowerApplied_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPowerApplied_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesScoring_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesScoring_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesState_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesState_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesState_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesState_IRandomSeeded: "IRandomSeeded\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesState_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PiecePlaced_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlacePiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StreakMultiplier_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StreakMultiplier_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TrayRefilled_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_drawTray_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_drawTray_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_drawTray_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_linesPowerMoveOf_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_GameEngine: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_GameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_HexaLinesRules: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_IPieceSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_IScoringPolicy: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesFactory -> c_LineBonus: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_LinesConfig: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesFactory -> c_LinesFamily: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_LinesModifiers: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaLinesFactory -> c_LinesMove: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesFactory -> c_LinesPiece: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesFactory -> c_LinesPieceSource: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_LinesScoring: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_LinesScoringConfig: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_LinesState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_NewGameOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_PieceColor: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_SavedGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_StreakMultiplier: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_VariantFamily: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesFactory -> ref_HexaLinesFactory_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesFactory -> c_drawTray: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_CellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_GameRules: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesRules -> ref_HexaLinesRules_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_IPieceSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesRules -> ref_HexaLinesRules_IPowerCapable: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesRules -> ref_HexaLinesRules_IScoringPolicy: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesRules -> ref_HexaLinesRules_InvalidMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesBomb: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesCleared: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesDrop: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesRules -> c_LinesModifier: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesModifierChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesModifierSpawn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesModifiers: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaLinesRules -> c_LinesMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesRules -> c_LinesNewTray: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesPiece: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesRules -> c_LinesPowerApplied: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_LinesState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesRules -> c_PieceColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesRules -> c_PiecePlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_PlacePiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_Step: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_TrayRefilled: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> ref_HexaLinesRules_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesRules -> c_drawTray: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LineBonus -> ref_LineBonus_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LineBonus -> ref_LineBonus_IScoringPolicy: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LineBonus -> c_LinesCleared: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LineBonus -> c_LinesEvent: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LineBonus -> c_LinesModifierChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LineBonus -> c_LinesPowerApplied: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LineBonus -> c_LinesState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LineBonus -> c_PiecePlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LineBonus -> c_TrayRefilled: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesBomb -> ref_LinesBomb_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesBomb -> c_LinesMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesBomb -> ref_LinesBomb_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesBomb -> ref_LinesBomb_PowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesCleared -> ref_LinesCleared_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesCleared -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesConfig -> ref_LinesConfig_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfig -> c_LinesFamily: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LinesConfig -> c_LinesModifiers: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_LinesConfig -> c_LinesScoringConfig: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesConfig -> ref_LinesConfig_ShapeSpec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesDrop -> ref_LinesDrop_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesDrop -> c_LinesMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesDrop -> ref_LinesDrop_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesEvent -> ref_LinesEvent_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesEvent -> ref_LinesEvent_GameEvent: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesFamily -> ref_LinesFamily_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesFamily -> c_PieceColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesFamily -> ref_LinesFamily_Shape: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesModifierChanged -> ref_LinesModifierChanged_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesModifierChanged -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesModifierChanged -> c_LinesModifier: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesModifiers <-> c_LinesModifierSpawn: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesMove -> ref_LinesMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesNewTray -> ref_LinesNewTray_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesNewTray -> c_LinesMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesNewTray -> ref_LinesNewTray_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPiece -> ref_LinesPiece_CellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPiece -> ref_LinesPiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPiece -> ref_LinesPiece_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPiece -> c_PieceColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesPiece -> ref_LinesPiece_Shape: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesPieceSource -> ref_LinesPieceSource_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPieceSource -> ref_LinesPieceSource_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPieceSource -> ref_LinesPieceSource_IPieceSource: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPieceSource -> c_LinesFamily: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LinesPieceSource -> c_LinesPiece: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPieceSource -> ref_LinesPieceSource_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPowerApplied -> ref_LinesPowerApplied_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesPowerApplied -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPowerApplied -> ref_LinesPowerApplied_PowerSpec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesScoring -> ref_LinesScoring_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesScoring -> ref_LinesScoring_IScoringPolicy: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesScoring -> c_LinesCleared: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesScoring -> c_LinesEvent: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesScoring -> c_LinesModifier: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesScoring -> c_LinesModifierChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesScoring -> c_LinesPowerApplied: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesScoring -> c_LinesState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesScoring -> c_PiecePlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesScoring -> c_TrayRefilled: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesState -> ref_LinesState_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesState -> ref_LinesState_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesState -> ref_LinesState_GameState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesState -> ref_LinesState_IRandomSeeded: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesState <-> c_LinesPiece: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LinesState -> c_PieceColor: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesState -> ref_LinesState_Xorshift32: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PiecePlaced -> ref_PiecePlaced_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PiecePlaced -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PlacePiece -> ref_PlacePiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlacePiece -> c_LinesMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StreakMultiplier -> ref_StreakMultiplier_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StreakMultiplier -> ref_StreakMultiplier_IScoringPolicy: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StreakMultiplier -> c_LinesEvent: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StreakMultiplier -> c_LinesState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TrayRefilled -> ref_TrayRefilled_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TrayRefilled -> c_LinesEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TrayRefilled -> c_LinesPiece: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_drawTray -> ref_drawTray_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_drawTray -> ref_drawTray_IPieceSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_drawTray -> c_LinesPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_drawTray -> ref_drawTray_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_linesPowerMoveOf -> ref_linesPowerMoveOf_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_linesPowerMoveOf -> c_LinesBomb: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_linesPowerMoveOf -> c_LinesDrop: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_linesPowerMoveOf -> c_LinesMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_linesPowerMoveOf -> c_LinesNewTray: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

@@ -1,0 +1,155 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › gateways y métricas › gateways HTTP y métricas" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_ApiClient: "«interface» ApiClient" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+abstract getJson(path: String, query?: Map<String, String>, authenticated?: bool)": "Future<Object?>"
+    "+abstract postJson(path: String, body: Map<String, Object?>, authenticated?: bool)": "Future<Object?>"
+    "+abstract putJson(path: String, body: Map<String, Object?>, authenticated?: bool)": "Future<Object?>"
+    "+abstract close()": "void"
+  }
+  c_HttpAuthGateway: "HttpAuthGateway\nIAuthGateway" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+HttpAuthGateway(_api: ApiClient, _clock: IClock)": ""
+    "-_api": "ApiClient"
+    "-_clock": "IClock"
+    "+register(account: NewAccount)": "Future<SignedIn>"
+    "+login(credentials: Credentials)": "Future<SignedIn>"
+    "-_signedIn(body: Object?)": "SignedIn"
+  }
+  c_HttpLeaderboardGateway: "HttpLeaderboardGateway\nILeaderboardGateway" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+HttpLeaderboardGateway(_api: ApiClient)": ""
+    "-_api": "ApiClient"
+    "-static const _pages": "LeaderboardMapper"
+    "+static pathOf(gameId: String)": "String"
+    "+fetch(query: LeaderboardQuery)": "Future<LeaderboardPage>"
+  }
+  c_HttpLevelGateway: "HttpLevelGateway\nILevelGateway" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+HttpLevelGateway(_api: ApiClient, _levels: LevelMapper)": ""
+    "-_api": "ApiClient"
+    "-_levels": "LevelMapper"
+    "+static const path": "String"
+    "+static const cursorField": "String"
+    "-static _cursor": "RegExp"
+    "+fetchPublished(game: GameKey, since?: String?)": "Future<LevelPage>"
+    "-_fetch(game: GameKey, cursor: String?)": "Future<LevelPage>"
+    "-static _isCursor(cursor: String)": "bool"
+    "-_page(items: List<Object?>, nextCursor: String)": "LevelPage"
+    "-_read(item: Object?)": "LevelDefinition?"
+  }
+  c_HttpProgressGateway: "HttpProgressGateway\nIProgressGateway" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+HttpProgressGateway(_api: ApiClient)": ""
+    "-_api": "ApiClient"
+    "-static const _mapper": "ProgressMapper"
+    "+push(update: GameProgress)": "Future<GameProgress>"
+    "+pullAll()": "Future<List<GameProgress>>"
+  }
+  c_HttpWalletGateway: "HttpWalletGateway\nIWalletGateway" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+HttpWalletGateway(_api: ApiClient)": ""
+    "-_api": "ApiClient"
+    "-static const _mapper": "WalletMapper"
+    "+pushSpends(entries: List<SpendEntry>)": "Future<SpendsResult>"
+    "+fetch()": "Future<RemoteWallet>"
+  }
+  c_LogMetrics: "LogMetrics\nIMetrics" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LogMetrics(_logger: ILogger)": ""
+    "-_logger": "ILogger"
+    "+record(name: String, elapsed: Duration)": "void"
+  }
+  ref_HttpAuthGateway_Credentials: "Credentials\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_IAuthGateway: "IAuthGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_NewAccount: "NewAccount\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_Session: "Session\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_SignedIn: "SignedIn\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpAuthGateway_isDisplayName: "isDisplayName\nAdaptadores · mappers" { link: "mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLeaderboardGateway_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLeaderboardGateway_ILeaderboardGateway: "ILeaderboardGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLeaderboardGateway_LeaderboardMapper: "LeaderboardMapper\nAdaptadores · mappers" { link: "mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLeaderboardGateway_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLeaderboardGateway_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLeaderboardGateway_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_ILevelGateway: "ILevelGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_LevelMapper: "LevelMapper\nAdaptadores · mappers" { link: "mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_LevelPage: "LevelPage\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpLevelGateway_ValidationException: "ValidationException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpProgressGateway_GameProgress: "GameProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpProgressGateway_IProgressGateway: "IProgressGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpProgressGateway_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpProgressGateway_ProgressMapper: "ProgressMapper\nAdaptadores · mappers" { link: "mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpWalletGateway_IWalletGateway: "IWalletGateway\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpWalletGateway_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpWalletGateway_RemoteWallet: "RemoteWallet\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpWalletGateway_SpendEntry: "SpendEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpWalletGateway_SpendsResult: "SpendsResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HttpWalletGateway_WalletMapper: "WalletMapper\nAdaptadores · mappers" { link: "mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogMetrics_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogMetrics_IMetrics: "IMetrics\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogMetrics_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_HttpAuthGateway -> c_ApiClient: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_IAuthGateway: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _signedInOf"; target-arrowhead.shape: arrow }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_Session: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _signedInOf"; target-arrowhead.shape: arrow }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_SignedIn: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpAuthGateway -> ref_HttpAuthGateway_isDisplayName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _signedInOf"; target-arrowhead.shape: arrow }
+  c_HttpLeaderboardGateway -> c_ApiClient: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpLeaderboardGateway -> ref_HttpLeaderboardGateway_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLeaderboardGateway -> ref_HttpLeaderboardGateway_ILeaderboardGateway: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HttpLeaderboardGateway -> ref_HttpLeaderboardGateway_LeaderboardMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLeaderboardGateway -> ref_HttpLeaderboardGateway_LeaderboardPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLeaderboardGateway -> ref_HttpLeaderboardGateway_LeaderboardQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLeaderboardGateway -> ref_HttpLeaderboardGateway_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLevelGateway -> c_ApiClient: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_ILevelGateway: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_LevelMapper: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_LevelPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpLevelGateway -> ref_HttpLevelGateway_ValidationException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpProgressGateway -> c_ApiClient: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpProgressGateway -> ref_HttpProgressGateway_GameProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpProgressGateway -> ref_HttpProgressGateway_IProgressGateway: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HttpProgressGateway -> ref_HttpProgressGateway_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpProgressGateway -> ref_HttpProgressGateway_ProgressMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpWalletGateway -> c_ApiClient: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HttpWalletGateway -> ref_HttpWalletGateway_IWalletGateway: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HttpWalletGateway -> ref_HttpWalletGateway_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpWalletGateway -> ref_HttpWalletGateway_RemoteWallet: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpWalletGateway -> ref_HttpWalletGateway_SpendEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpWalletGateway -> ref_HttpWalletGateway_SpendsResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HttpWalletGateway -> ref_HttpWalletGateway_WalletMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LogMetrics -> ref_LogMetrics_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LogMetrics -> ref_LogMetrics_IMetrics: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LogMetrics -> ref_LogMetrics_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

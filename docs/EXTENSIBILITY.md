@@ -6,9 +6,9 @@
 >
 > **Última actualización:** 2026-12-10 (§5 a §8: agregar un poder, un modificador o un artículo de la tienda, D-266 a D-270) · 2026-12-03 (revisión de TEC-02: comprobación de variantes en las partes genéricas de la app, `VALIDATED` en `levelcheck.py` y piezas ya integradas en `main`) · 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
-![Diagrama de extensibilidad](diagrams/extensibilidad.png)
+![Diagrama de extensibilidad](diagrams/d2/extensibility.svg)
 
-Fuente editable: `docs/diagrams/extensibilidad.mmd`.
+Fuente editable: `docs/diagrams/d2/extensibility.d2` (D-297). Las clases nuevas aparecen solas en los diagramas de clases al correr `docs/diagrams/d2/render.sh`.
 
 ---
 

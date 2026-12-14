@@ -1,0 +1,275 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación de los juegos › Hexa Sort" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_ISortGamePresenter: "«interface» ISortGamePresenter\nIGamePresenter<SortStackVisual, SortPreviewVisual, SortEventVisual, SortExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+abstract placeStack(coordKey: String)": "Future<void>"
+  }
+  c_SortCountdownChangedVisual: "SortCountdownChangedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortCountdownChangedVisual(cellKey: String, kind: SortCountdownKindVisual, remaining: int)": ""
+    "+cellKey": "String"
+    "+kind": "SortCountdownKindVisual"
+    "+remaining": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortCountdownKindVisual: "«enum» SortCountdownKindVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+wasp": ""
+    "+coveredComb": ""
+  }
+  c_SortEventVisual: "«sealed» SortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortEventVisual()": ""
+  }
+  c_SortExtraVisual: "SortExtraVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortExtraVisual(moves, goalsMet, goals, tray, sampleCellKey, wasps, covered, honeyCells)": ""
+    "+moves": "int"
+    "+goalsMet": "int"
+    "+goals": "int"
+    "+tray": "SortStackVisual"
+    "+sampleCellKey": "String"
+    "+wasps": "Map<String, int>"
+    "+covered": "Map<String, int>"
+    "+honeyCells": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "-static _sameMap(a: Map<String, int>, b: Map<String, int>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortGamePresenter: "SortGamePresenter<C extends Coord>\nProjectedGamePresenter<C, ColorStack, SortMove<C>, SortState<C>, SortStackVisual, SortEventVisual, SortPreviewVisual, SortExtraVisual, SortStackVisual, SortEventVisual, SortPreviewVisual, SortExtraVisual>, ISortGamePresenter" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortGamePresenter(cubit: GameCubit<C, ColorStack, SortMove<C>, SortState<C>>, codec: CoordKeyCodec<C>)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "+placeStack(coordKey: String)": "Future<void>"
+  }
+  c_SortGoalCompletedVisual: "SortGoalCompletedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortGoalCompletedVisual(cellKey: String, color: SortTileColorVisual, count: int)": ""
+    "+cellKey": "String"
+    "+color": "SortTileColorVisual"
+    "+count": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortPresentationMapper: "SortPresentationMapper\nIVariantPresentationMapper<SortStackVisual, SortEventVisual, SortPreviewVisual, SortExtraVisual, SortStackVisual, SortEventVisual, SortPreviewVisual, SortExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortPresentationMapper()": ""
+    "+cellVisual(data: SortStackVisual)": "SortStackVisual"
+    "+eventVisual(data: SortEventVisual)": "SortEventVisual"
+    "+previewVisual(data: SortPreviewVisual)": "SortPreviewVisual"
+    "+extraVisual(extra: SortExtraVisual)": "SortExtraVisual"
+  }
+  c_SortPreviewVisual: "SortPreviewVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortPreviewVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortProjectionMapper: "SortProjectionMapper<C extends Coord>\nIVariantProjectionMapper<C, ColorStack, SortMove<C>, SortState<C>, SortStackVisual, SortEventVisual, SortPreviewVisual, SortExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortProjectionMapper(_codec: CoordKeyCodec<C>)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "+coordKey(coord: C)": "String"
+    "+cellData(cell: ColorStack)": "SortStackVisual"
+    "+extraOf(state: SortState<C>)": "SortExtraVisual"
+    "+variantEventOf(event: GameEvent<C>)": "SortEventVisual?"
+    "+rejectionOf(reason: RejectionReason)": "RejectionProjection"
+    "+previewOf(move: SortMove<C>)": "SortPreviewVisual"
+    "-static _stackVisual(stack: ColorStack)": "SortStackVisual"
+    "-static _kindVisual(kind: SortCountdownKind)": "SortCountdownKindVisual"
+  }
+  c_SortStackDiscardedVisual: "SortStackDiscardedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStackDiscardedVisual()": ""
+  }
+  c_SortStackOfferedVisual: "SortStackOfferedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStackOfferedVisual(stack: SortStackVisual)": ""
+    "+stack": "SortStackVisual"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortStackPlacedVisual: "SortStackPlacedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStackPlacedVisual(cellKey: String, stack: SortStackVisual)": ""
+    "+cellKey": "String"
+    "+stack": "SortStackVisual"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortStackRemovedVisual: "SortStackRemovedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStackRemovedVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortStackTransferredVisual: "SortStackTransferredVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStackTransferredVisual(originKey: String, destinationKey: String, color: SortTileColorVisual, count: int)": ""
+    "+originKey": "String"
+    "+destinationKey": "String"
+    "+color": "SortTileColorVisual"
+    "+count": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortStackVisual: "SortStackVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStackVisual(tiles: Iterable<SortTileColorVisual>)": ""
+    "+tiles": "List<SortTileColorVisual>"
+    "+get height": "int"
+    "+get topColor": "SortTileColorVisual"
+    "+withBlockOnTop(color: SortTileColorVisual, count: int)": "SortStackVisual"
+    "+operator ==(other: Object)": "bool"
+    "-_sameTiles(others: List<SortTileColorVisual>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortStacksSwappedVisual: "SortStacksSwappedVisual\nSortEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStacksSwappedVisual(firstKey: String, secondKey: String)": ""
+    "+firstKey": "String"
+    "+secondKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortTileColorVisual: "SortTileColorVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortTileColorVisual(name: String)": ""
+    "+name": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  ref_ISortGamePresenter_IGamePresenter: "IGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_ColorStack: "ColorStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_PlaceStack: "PlaceStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_ProjectedGamePresenter: "ProjectedGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_SortMove: "SortMove\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortGamePresenter_SortState: "SortState\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortPresentationMapper_IVariantPresentationMapper: "IVariantPresentationMapper\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_ColorStack: "ColorStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_GoalCompleted: "GoalCompleted\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_IVariantProjectionMapper: "IVariantProjectionMapper\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_PlaceStack: "PlaceStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_RejectionProjection: "RejectionProjection\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortCountdownChanged: "SortCountdownChanged\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortCountdownKind: "SortCountdownKind\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortHammer: "SortHammer\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortLevel: "SortLevel\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortMove: "SortMove\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortReroll: "SortReroll\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortState: "SortState\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_SortSwap: "SortSwap\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_StackDiscarded: "StackDiscarded\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_StackOffered: "StackOffered\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_StackPlaced: "StackPlaced\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_StackRemoved: "StackRemoved\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_StackTransferred: "StackTransferred\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_StacksSwapped: "StacksSwapped\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortProjectionMapper_TileColor: "TileColor\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ISortGamePresenter -> ref_ISortGamePresenter_IGamePresenter: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ISortGamePresenter -> c_SortEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ISortGamePresenter -> c_SortExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ISortGamePresenter -> c_SortPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ISortGamePresenter -> c_SortStackVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortCountdownChangedVisual -> c_SortCountdownKindVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortCountdownChangedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortExtraVisual -> c_SortStackVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGamePresenter -> ref_SortGamePresenter_ColorStack: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> ref_SortGamePresenter_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGamePresenter -> ref_SortGamePresenter_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortGamePresenter -> c_ISortGamePresenter: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> ref_SortGamePresenter_PlaceStack: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGamePresenter -> ref_SortGamePresenter_ProjectedGamePresenter: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> c_SortExtraVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> ref_SortGamePresenter_SortMove: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> c_SortPresentationMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGamePresenter -> c_SortPreviewVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> c_SortProjectionMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortGamePresenter -> c_SortStackVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGamePresenter -> ref_SortGamePresenter_SortState: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGoalCompletedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortGoalCompletedVisual -> c_SortTileColorVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortPresentationMapper -> ref_SortPresentationMapper_IVariantPresentationMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortPresentationMapper -> c_SortEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortPresentationMapper -> c_SortExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortPresentationMapper -> c_SortPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortPresentationMapper -> c_SortStackVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_ColorStack: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_GoalCompleted: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_IVariantProjectionMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_PlaceStack: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_RejectionProjection: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortCountdownChanged: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortCountdownChangedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortCountdownKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortCountdownKindVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> c_SortExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> c_SortGoalCompletedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortHammer: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortMove: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> c_SortPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortReroll: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortStackDiscardedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortStackOfferedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortStackPlacedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortStackRemovedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortStackTransferredVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortStackVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> c_SortStacksSwappedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_SortSwap: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> c_SortTileColorVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_StackDiscarded: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_StackOffered: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_StackPlaced: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_StackRemoved: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_StackTransferred: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_StacksSwapped: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortProjectionMapper -> ref_SortProjectionMapper_TileColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStackDiscardedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStackOfferedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStackOfferedVisual -> c_SortStackVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortStackPlacedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStackPlacedVisual -> c_SortStackVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortStackRemovedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStackTransferredVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStackTransferredVisual -> c_SortTileColorVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortStackVisual -> c_SortTileColorVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SortStacksSwappedVisual -> c_SortEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

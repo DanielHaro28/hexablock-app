@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Honeycomb Buzzle · Diagramas</title>
+  <!-- Generado por render.py desde viewer.template.html: no se edita a mano. -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font: 15px system-ui;
+      color: #182d49;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #ccd7e5;
+    }
+    strong {
+      margin-right: 12px;
+    }
+    button,
+    input {
+      font: inherit;
+      padding: 7px 12px;
+      color: inherit;
+      border: 1px solid #bdcbdc;
+      border-radius: 6px;
+      background: white;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #eaf2fc;
+    }
+    button[aria-pressed='true'] {
+      background: #1e3a5f;
+      color: white;
+    }
+    section {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    main {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: none;
+      background: #edf2f7;
+      cursor: zoom-in;
+      overscroll-behavior: contain;
+    }
+    main > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+    main > svg[hidden] {
+      display: none;
+    }
+    output {
+      min-width: 4em;
+      text-align: center;
+    }
+    footer {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    aside {
+      width: min(380px, 38vw);
+      padding: 12px;
+      overflow: auto;
+      background: #f5f8fb;
+      border-left: 1px solid #ccd7e5;
+      overflow-wrap: anywhere;
+    }
+    aside button,
+    aside a.open {
+      display: block;
+      width: 100%;
+      margin: 4px 0;
+      text-align: left;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    aside a.open {
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: #1e3a5f;
+      color: white;
+      text-decoration: none;
+    }
+    aside small {
+      display: block;
+      color: #506684;
+      margin-bottom: 3px;
+    }
+    aside h3 {
+      font-size: 15px;
+      margin: 16px 0 4px;
+    }
+    aside pre {
+      font-size: 12px;
+      white-space: pre-wrap;
+      background: white;
+      border: 1px solid #ccd7e5;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    svg .chosen rect {
+      stroke: #dc6e13 !important;
+      stroke-width: 6px !important;
+    }
+    @media (max-width: 700px) {
+      section {
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        max-height: 35vh;
+      }
+    }
+  </style>
+  <header>
+    <strong>Honeycomb Buzzle</strong>
+    <span id="views"></span>
+    <input
+      id="query"
+      type="search"
+      list="names"
+      placeholder="Buscar clase o interfaz"
+      aria-label="Buscar clase o interfaz"
+    />
+    <datalist id="names"></datalist>
+    <button id="minus" aria-label="Alejar">−</button><output></output
+    ><button id="plus" aria-label="Acercar">+</button>
+    <button id="fit">Ajustar</button>
+  </header>
+  <section>
+    <main><!-- diagrams --></main>
+    <aside hidden></aside>
+  </section>
+  <footer></footer>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    // [id, name if it differs from id, kind, layer, part, members]
+    const types = /* types */ [];
+    // [module › part, detail SVG]
+    const parts = /* parts */ [];
+    const kinds = /* kinds */ [];
+    // [from, to, kind], as indexes into types and kinds.
+    const relations = /* relations */ [];
+    const titles = /* titles */ [];
+    const help =
+      'Clic en una clase para explorarla · Arrastra para desplazarte · Usa la rueda para acercar o alejar';
+    const uml =
+      '→ asociación · ⇢ dependencia «usa» · ◇ agregación · ◆ composición · △ herencia · △ discontinua: implementación';
+    const pane = $('main');
+    const sidebar = $('aside');
+    const views = [...pane.children];
+    const byId = new Map(types.map((t, i) => [t[0], i]));
+    const visits = [];
+    let view, scale, drag, frame, x, y, bounds;
+    const sizes = new Map();
+    for (const svg of views) {
+      const { x, y, width, height } = svg.viewBox.baseVal;
+      sizes.set(svg, { x, y, width, height });
+    }
+    for (const [i, svg] of views.entries()) {
+      const button = document.createElement('button');
+      button.textContent = titles[i];
+      button.onclick = () => show(svg);
+      $('#views').append(button);
+    }
+    for (const t of [...types].sort((a, b) => a[1].localeCompare(b[1], 'en')))
+      $('#names').append(new Option(t[0], t[0]));
+    // A box of the architecture, or the box of its part in a layer view.
+    function target(i) {
+      const [id, , , layer, part] = types[i];
+      const detail = parts[part][1];
+      const box = views[0].querySelector('[data-name="' + CSS.escape(id) + '"]');
+      if (box) return [views[0], box];
+      const node = detail.split('/')[1].replace('.svg', '').replace('-', '_');
+      const layerView = views[layer];
+      for (const g of layerView.querySelectorAll('g[class]')) {
+        let name = '';
+        try {
+          name = atob(g.getAttribute('class').split(' ')[0]);
+        } catch {
+          continue;
+        }
+        if (name.endsWith('.' + node)) return [layerView, g];
+      }
+      return [layerView, null];
+    }
+    function schedule() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        view.setAttribute('viewBox', [x, y, bounds.width / scale, bounds.height / scale].join(' '));
+        $('output').value = Math.round(scale * 1000) / 10 + '%';
+      });
+    }
+    function zoom(value, px = bounds.width / 2, py = bounds.height / 2) {
+      const next = Math.max(0.005, Math.min(5, value));
+      x += px * (1 / scale - 1 / next);
+      y += py * (1 / scale - 1 / next);
+      scale = next;
+      schedule();
+    }
+    function show(svg, keep) {
+      if (!keep) {
+        visits.length = 0;
+        sidebar.hidden = true;
+      }
+      document.querySelector('.chosen')?.classList.remove('chosen');
+      view = svg;
+      bounds = pane.getBoundingClientRect();
+      for (const [i, node] of views.entries()) {
+        node.toggleAttribute('hidden', node !== view);
+        $('#views').children[i].setAttribute('aria-pressed', node === view);
+      }
+      const size = sizes.get(view);
+      scale = Math.min(bounds.width / size.width, bounds.height / size.height);
+      x = size.x + (size.width - bounds.width / scale) / 2;
+      y = size.y + (size.height - bounds.height / scale) / 2;
+      $('footer').textContent = help;
+      schedule();
+    }
+    $('#fit').onclick = () => show(view, true);
+    $('#plus').onclick = () => zoom(scale * 1.6);
+    $('#minus').onclick = () => zoom(scale / 1.6);
+    pane.onwheel = (e) => {
+      e.preventDefault();
+      zoom(
+        scale * Math.exp(-Math.max(-350, Math.min(350, e.deltaY)) / 470),
+        e.clientX - bounds.left,
+        e.clientY - bounds.top,
+      );
+    };
+    pane.onpointerdown = (e) => {
+      if (e.target.closest('a')) return;
+      pane.setPointerCapture(e.pointerId);
+      drag = {
+        name: e.target.closest('[data-name]')?.dataset.name,
+        px: e.clientX,
+        py: e.clientY,
+        x,
+        y,
+      };
+    };
+    pane.onpointermove = (e) => {
+      if (!drag) return;
+      x = drag.x + (drag.px - e.clientX) / scale;
+      y = drag.y + (drag.py - e.clientY) / scale;
+      schedule();
+    };
+    pane.onpointerup = (e) => {
+      if (drag && Math.hypot(drag.px - e.clientX, drag.py - e.clientY) < 4) {
+        const name = drag.name;
+        drag = null;
+        if (byId.has(name)) return focusNode(byId.get(name));
+        const u = x + (e.clientX - bounds.left) / scale,
+          v = y + (e.clientY - bounds.top) / scale;
+        scale = Math.min(5, scale * 3);
+        x = u - bounds.width / (2 * scale);
+        y = v - bounds.height / (2 * scale);
+        schedule();
+      }
+      drag = null;
+    };
+    pane.onpointercancel = () => (drag = null);
+    function find() {
+      const key = $('#query').value.trim().toLowerCase();
+      if (!key) return;
+      const i =
+        types.findIndex((t) => t[0].toLowerCase() === key) >= 0
+          ? types.findIndex((t) => t[0].toLowerCase() === key)
+          : types.findIndex((t) => t[0].toLowerCase().includes(key));
+      if (i < 0) {
+        $('footer').textContent = 'No se encontró ese nombre.';
+        return;
+      }
+      focusNode(i);
+    }
+    function focusNode(i) {
+      const [id, alias, kind, layer, part, members] = types[i];
+      const name = alias || id;
+      const [where, detail] = parts[part];
+      const [svg, box] = target(i);
+      if (view !== svg) show(svg, true);
+      $('#query').value = id;
+      document.querySelector('.chosen')?.classList.remove('chosen');
+      box?.classList.add('chosen');
+      if (visits.at(-1) !== i) visits.push(i);
+      sidebar.replaceChildren();
+      sidebar.hidden = false;
+      const add = (tag, label) => {
+        const element = document.createElement(tag);
+        element.textContent = label;
+        sidebar.append(element);
+        return element;
+      };
+      if (visits.length > 1)
+        add('button', '← Volver a ' + types[visits.at(-2)][0]).onclick = () => {
+          visits.pop();
+          focusNode(visits.at(-1));
+        };
+      add('strong', (kind ? '«' + kind + '» ' : '') + name);
+      add('small', 'Capa ' + layer + ' · ' + where);
+      const open = add('a', 'Abrir su diagrama de clases');
+      open.className = 'open';
+      open.href = detail;
+      open.target = '_blank';
+      add('h3', 'Atributos y métodos');
+      add('pre', members || '(sin miembros)');
+      for (const side of [0, 1]) {
+        const rows = relations.filter((r) => r[side] === i);
+        if (!rows.length) continue;
+        add('h3', (side ? 'Entrantes' : 'Salientes') + ' (' + rows.length + ')');
+        for (const r of rows) {
+          const other = r[1 - side];
+          const button = add('button', types[other][0]);
+          const label = document.createElement('small');
+          label.textContent = (side ? '← ' : '→ ') + kinds[r[2]] + ' · capa ' + types[other][3];
+          button.prepend(label);
+          button.onclick = () => focusNode(other);
+        }
+      }
+      sidebar.scrollTop = 0;
+      bounds = pane.getBoundingClientRect();
+      if (box) {
+        // D2 nests a second svg element with its own origin.
+        const inner = box.ownerSVGElement;
+        const origin = inner === view ? { x: 0, y: 0 } : inner.viewBox.baseVal;
+        const r = box.getBBox();
+        const b = { x: r.x - origin.x, y: r.y - origin.y, width: r.width, height: r.height };
+        scale = Math.min(1.4, Math.max(0.4, Math.min((bounds.width - 40) / b.width, (bounds.height - 40) / b.height) / 3));
+        x = b.x + b.width / 2 - bounds.width / (2 * scale);
+        y = b.y + b.height / 2 - bounds.height / (2 * scale);
+      }
+      $('footer').textContent = id + ' · ' + uml;
+      schedule();
+    }
+    $('#query').onchange = find;
+    $('#query').onkeydown = (e) => {
+      if (e.key === 'Enter') find();
+    };
+    show(views[0]);
+    new ResizeObserver(() => {
+      bounds = pane.getBoundingClientRect();
+      schedule();
+    }).observe(pane);
+  </script>
+</html>

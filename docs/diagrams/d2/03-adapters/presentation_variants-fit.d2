@@ -1,0 +1,320 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación de los juegos › Hexa Fit" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_FitEventVisual: "«sealed» FitEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitEventVisual()": ""
+  }
+  c_FitExtraVisual: "FitExtraVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitExtraVisual(eye?, marked?, levelOrder, moves, playedTime?, stars, thresholdsMoves, thresholdsTime, pieces, levelModifiers)": ""
+    "+eye": "FitEyeVisual?"
+    "+marked": "Set<int>"
+    "+levelOrder": "int"
+    "+moves": "int"
+    "+playedTime": "Duration?"
+    "+stars": "FitStarsVisual"
+    "+thresholdsMoves": "int"
+    "+thresholdsTime": "Duration"
+    "+pieces": "List<FitPieceVisual>"
+    "+levelModifiers": "Set<FitModifierVisual>"
+    "+get pieceColors": "List<String>"
+    "+pieceById(id: int)": "FitPieceVisual?"
+    "+operator ==(other: Object)": "bool"
+    "-_samePieces(others: List<FitPieceVisual>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitEyeVisual: "«enum» FitEyeVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+onTrack": ""
+    "+stuck": ""
+    "+marks": ""
+  }
+  c_FitGamePresenter: "FitGamePresenter<C extends Coord>\nProjectedGamePresenter<C, PieceId, FitMove<C>, FitState<C>, int, FitEventVisual, FitPreviewVisual, FitExtraVisual, int, FitEventVisual, FitPreviewVisual, FitExtraVisual>, IFitGamePresenter" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitGamePresenter(cubit: GameCubit<C, PieceId, FitMove<C>, FitState<C>>, codec: CoordKeyCodec<C>)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "+previewPlace(pieceId: int, anchorKey: String)": "Future<void>"
+    "+previewMove(pieceId: int, anchorKey: String)": "Future<void>"
+    "+clearPreview()": "void"
+    "+placePiece(pieceId: int, anchorKey: String)": "Future<void>"
+    "+movePiece(pieceId: int, anchorKey: String)": "Future<void>"
+    "+removePiece(pieceId: int)": "Future<void>"
+    "+rotatePiece(pieceId: int)": "Future<void>"
+    "+currentPlayedTime()": "Duration"
+    "-static _resolvePreview<C extends Coord>(codec: CoordKeyCodec<C>, state: FitState<C>, move: FitMove<C>, rejection: RejectionReason?)": "MovePreviewViewModel<FitPreviewVisual>?"
+  }
+  c_FitModifierVisual: "«enum» FitModifierVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+anchored": ""
+    "+spare": ""
+    "+noRotate": ""
+    "+FitModifierVisual(keyName: String)": ""
+    "+keyName": "String"
+  }
+  c_FitPieceMovedVisual: "FitPieceMovedVisual\nFitEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPieceMovedVisual(pieceId: int, from: Iterable<String>, to: Iterable<String>)": ""
+    "+pieceId": "int"
+    "+from": "Set<String>"
+    "+to": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitPiecePlacedVisual: "FitPiecePlacedVisual\nFitEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPiecePlacedVisual(pieceId: int, cells: Iterable<String>)": ""
+    "+pieceId": "int"
+    "+cells": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitPieceRemovedVisual: "FitPieceRemovedVisual\nFitEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPieceRemovedVisual(pieceId: int, cells: Iterable<String>)": ""
+    "+pieceId": "int"
+    "+cells": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitPieceRotatedVisual: "FitPieceRotatedVisual\nFitEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPieceRotatedVisual(pieceId: int)": ""
+    "+pieceId": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitPieceVisual: "FitPieceVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPieceVisual(id, colorName, cells, canRotate, isAnchored, isInTray, isMelted, anchorMarkerCellKey?)": ""
+    "+id": "int"
+    "+colorName": "String"
+    "+cells": "List<String>"
+    "+canRotate": "bool"
+    "+isAnchored": "bool"
+    "+isInTray": "bool"
+    "+isMelted": "bool"
+    "+anchorMarkerCellKey": "String?"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<String>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitPowerAppliedVisual: "FitPowerAppliedVisual\nFitEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPowerAppliedVisual(powerId: String)": ""
+    "+powerId": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitPresentationMapper: "FitPresentationMapper\nIVariantPresentationMapper<int, FitEventVisual, FitPreviewVisual, FitExtraVisual, int, FitEventVisual, FitPreviewVisual, FitExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPresentationMapper()": ""
+    "+cellVisual(data: int)": "int"
+    "+eventVisual(data: FitEventVisual)": "FitEventVisual"
+    "+previewVisual(data: FitPreviewVisual)": "FitPreviewVisual"
+    "+extraVisual(extra: FitExtraVisual)": "FitExtraVisual"
+  }
+  c_FitPreviewVisual: "FitPreviewVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitPreviewVisual(cells: Iterable<String>, pieceId: int)": ""
+    "+cells": "List<String>"
+    "+pieceId": "int"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<String>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_FitProjectionMapper: "FitProjectionMapper<C extends Coord>\nIVariantProjectionMapper<C, PieceId, FitMove<C>, FitState<C>, int, FitEventVisual, FitPreviewVisual, FitExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitProjectionMapper(_codec: CoordKeyCodec<C>, readActiveTime?: Duration? Function()?)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "-_readActiveTime": "Duration? Function()"
+    "+coordKey(coord: C)": "String"
+    "+cellData(cell: PieceId)": "int"
+    "+extraOf(state: FitState<C>)": "FitExtraVisual"
+    "+variantEventOf(event: GameEvent<C>)": "FitEventVisual?"
+    "+rejectionOf(reason: RejectionReason)": "RejectionProjection"
+    "+previewOf(move: FitMove<C>)": "FitPreviewVisual"
+    "-_pieceVisual(state: FitState<C>, index: int, traySet: Set<PieceId>)": "FitPieceVisual"
+    "-static _modifierVisual(modifier: FitModifier)": "FitModifierVisual"
+  }
+  c_FitStarsVisual: "FitStarsVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitStarsVisual(forMoves: bool, forTime: bool)": ""
+    "+forMoves": "bool"
+    "+forTime": "bool"
+    "+get earned": "List<bool>"
+    "+get count": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_IFitGamePresenter: "«interface» IFitGamePresenter\nIGamePresenter<int, FitPreviewVisual, FitEventVisual, FitExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+abstract previewPlace(pieceId: int, anchorKey: String)": "Future<void>"
+    "+abstract previewMove(pieceId: int, anchorKey: String)": "Future<void>"
+    "+abstract clearPreview()": "void"
+    "+abstract placePiece(pieceId: int, anchorKey: String)": "Future<void>"
+    "+abstract movePiece(pieceId: int, anchorKey: String)": "Future<void>"
+    "+abstract removePiece(pieceId: int)": "Future<void>"
+    "+abstract rotatePiece(pieceId: int)": "Future<void>"
+    "+abstract currentPlayedTime()": "Duration"
+  }
+  ref_FitGamePresenter_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_FitEye: "FitEye\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_FitHourglass: "FitHourglass\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_FitMelt: "FitMelt\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_FitMove: "FitMove\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_FitState: "FitState\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_MoveFitPiece: "MoveFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_MovePreviewViewModel: "MovePreviewViewModel\nAdaptadores · presentación de la partida" { link: "presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_PieceId: "PieceId\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_PlaceFitPiece: "PlaceFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_ProjectedGamePresenter: "ProjectedGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_RejectionViewModel: "RejectionViewModel\nAdaptadores · presentación de la partida" { link: "presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_RemoveFitPiece: "RemoveFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitGamePresenter_RotateFitPiece: "RotateFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPresentationMapper_IVariantPresentationMapper: "IVariantPresentationMapper\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitAttempt: "FitAttempt\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitColor: "FitColor\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitEye: "FitEye\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitEyeReading: "FitEyeReading\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitEyeVerdict: "FitEyeVerdict\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitHourglass: "FitHourglass\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitLevel: "FitLevel\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitMelt: "FitMelt\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitModifier: "FitModifier\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitMove: "FitMove\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitPiece: "FitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitPieceMoved: "FitPieceMoved\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitPiecePlaced: "FitPiecePlaced\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitPieceRemoved: "FitPieceRemoved\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitPieceRotated: "FitPieceRotated\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitPowerApplied: "FitPowerApplied\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitStars: "FitStars\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_FitState: "FitState\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_IVariantProjectionMapper: "IVariantProjectionMapper\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_MoveFitPiece: "MoveFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_PieceId: "PieceId\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_PlaceFitPiece: "PlaceFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_RejectionProjection: "RejectionProjection\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_RemoveFitPiece: "RemoveFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_RotateFitPiece: "RotateFitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_Shape: "Shape\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitProjectionMapper_StarThresholds: "StarThresholds\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IFitGamePresenter_IGamePresenter: "IGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_FitExtraVisual -> c_FitEyeVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_FitExtraVisual -> c_FitModifierVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitExtraVisual -> c_FitPieceVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitExtraVisual -> c_FitStarsVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitGamePresenter -> ref_FitGamePresenter_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitGamePresenter -> c_FitEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> c_FitExtraVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> ref_FitGamePresenter_FitEye: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_FitHourglass: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_FitMelt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_FitMove: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> c_FitPresentationMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> c_FitPreviewVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> c_FitProjectionMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_FitState: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> ref_FitGamePresenter_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> c_IFitGamePresenter: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> ref_FitGamePresenter_MoveFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_MovePreviewViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_PieceId: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> ref_FitGamePresenter_PlaceFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_ProjectedGamePresenter: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitGamePresenter -> ref_FitGamePresenter_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_RejectionViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_RemoveFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitGamePresenter -> ref_FitGamePresenter_RotateFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPieceMovedVisual -> c_FitEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPiecePlacedVisual -> c_FitEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPieceRemovedVisual -> c_FitEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPieceRotatedVisual -> c_FitEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPowerAppliedVisual -> c_FitEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPresentationMapper -> c_FitEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPresentationMapper -> c_FitExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPresentationMapper -> c_FitPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPresentationMapper -> ref_FitPresentationMapper_IVariantPresentationMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> c_FitExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitEye: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitEyeReading: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitEyeVerdict: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitEyeVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitHourglass: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitMelt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitModifier: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitModifierVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitMove: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitPieceMoved: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPieceMovedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitPiecePlaced: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPiecePlacedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitPieceRemoved: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPieceRemovedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitPieceRotated: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPieceRotatedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPieceVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitPowerApplied: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPowerAppliedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitStars: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> c_FitStarsVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_FitState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_IVariantProjectionMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_MoveFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_PieceId: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_PlaceFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_RejectionProjection: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_RemoveFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_RotateFitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitProjectionMapper -> ref_FitProjectionMapper_StarThresholds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IFitGamePresenter -> c_FitEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IFitGamePresenter -> c_FitExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IFitGamePresenter -> c_FitPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IFitGamePresenter -> ref_IFitGamePresenter_IGamePresenter: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+}

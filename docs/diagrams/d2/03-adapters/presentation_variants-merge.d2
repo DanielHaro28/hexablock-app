@@ -1,0 +1,301 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación de los juegos › Hexa Merge" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_IMergeGamePresenter: "«interface» IMergeGamePresenter\nIGamePresenter<MergeTileVisual, MergePreviewVisual, MergeEventVisual, MergeExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+abstract slide(directionId: String)": "Future<MoveDisposition>"
+  }
+  c_MergeCellHammeredVisual: "MergeCellHammeredVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeCellHammeredVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeDirectionSample: "MergeDirectionSample" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeDirectionSample(id: String, fromKey: String, toKey: String)": ""
+    "+id": "String"
+    "+fromKey": "String"
+    "+toKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeEventVisual: "«sealed» MergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeEventVisual()": ""
+  }
+  c_MergeExtraVisual: "MergeExtraVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeExtraVisual(highestTile: int, stones: Iterable<String>, asleep: Map<String, int>, flower: String?, directions: Iterable<MergeDirectionSample>)": ""
+    "+highestTile": "int"
+    "+stones": "Set<String>"
+    "+asleep": "Map<String, int>"
+    "+flower": "String?"
+    "+directions": "List<MergeDirectionSample>"
+    "+operator ==(other: Object)": "bool"
+    "-static _sameMap(a: Map<String, int>, b: Map<String, int>)": "bool"
+    "-_sameDirections(others: List<MergeDirectionSample>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeFlowerPlacedVisual: "MergeFlowerPlacedVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeFlowerPlacedVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeFlowerUsedVisual: "MergeFlowerUsedVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeFlowerUsedVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeGamePresenter: "MergeGamePresenter<C extends Coord>\nProjectedGamePresenter<C, Tile, MergeMove<C>, MergeState<C>, MergeTileVisual, MergeEventVisual, MergePreviewVisual, MergeExtraVisual, MergeTileVisual, MergeEventVisual, MergePreviewVisual, MergeExtraVisual>, IMergeGamePresenter" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeGamePresenter(cubit: GameCubit<C, Tile, MergeMove<C>, MergeState<C>>, codec: CoordKeyCodec<C>)": ""
+    "+slide(directionId: String)": "Future<MoveDisposition>"
+  }
+  c_MergePresentationMapper: "MergePresentationMapper\nIVariantPresentationMapper<MergeTileVisual, MergeEventVisual, MergePreviewVisual, MergeExtraVisual, MergeTileVisual, MergeEventVisual, MergePreviewVisual, MergeExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergePresentationMapper()": ""
+    "+cellVisual(data: MergeTileVisual)": "MergeTileVisual"
+    "+eventVisual(data: MergeEventVisual)": "MergeEventVisual"
+    "+previewVisual(data: MergePreviewVisual)": "MergePreviewVisual"
+    "+extraVisual(extra: MergeExtraVisual)": "MergeExtraVisual"
+  }
+  c_MergePreviewVisual: "MergePreviewVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergePreviewVisual(tag: String)": ""
+    "+tag": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeProjectionMapper: "MergeProjectionMapper<C extends Coord>\nIVariantProjectionMapper<C, Tile, MergeMove<C>, MergeState<C>, MergeTileVisual, MergeEventVisual, MergePreviewVisual, MergeExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeProjectionMapper(_codec: CoordKeyCodec<C>)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "+coordKey(coord: C)": "String"
+    "+cellData(cell: Tile)": "MergeTileVisual"
+    "+extraOf(state: MergeState<C>)": "MergeExtraVisual"
+    "+variantEventOf(event: GameEvent<C>)": "MergeEventVisual?"
+    "+rejectionOf(reason: RejectionReason)": "RejectionProjection"
+    "+previewOf(move: MergeMove<C>)": "MergePreviewVisual"
+  }
+  c_MergeStonePlacedVisual: "MergeStonePlacedVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeStonePlacedVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTileFellAsleepVisual: "MergeTileFellAsleepVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTileFellAsleepVisual(cellKey: String, slides: int)": ""
+    "+cellKey": "String"
+    "+slides": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTileSpawnedVisual: "MergeTileSpawnedVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTileSpawnedVisual(cellKey: String, tile: MergeTileVisual)": ""
+    "+cellKey": "String"
+    "+tile": "MergeTileVisual"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTileVisual: "MergeTileVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTileVisual(value: int)": ""
+    "+value": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_MergeTileWokeUpVisual: "MergeTileWokeUpVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTileWokeUpVisual(cellKey: String)": ""
+    "+cellKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTilesMergedVisual: "MergeTilesMergedVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTilesMergedVisual(cellKey: String, tile: MergeTileVisual)": ""
+    "+cellKey": "String"
+    "+tile": "MergeTileVisual"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTilesSlidVisual: "MergeTilesSlidVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTilesSlidVisual(directionId: String, moves: Map<String, String>)": ""
+    "+directionId": "String"
+    "+moves": "Map<String, String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTilesSwappedVisual: "MergeTilesSwappedVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTilesSwappedVisual(firstKey: String, secondKey: String)": ""
+    "+firstKey": "String"
+    "+secondKey": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MergeTilesSweptVisual: "MergeTilesSweptVisual\nMergeEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeTilesSweptVisual(cells: Iterable<String>)": ""
+    "+cells": "List<String>"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<String>)": "bool"
+    "+get hashCode": "int"
+  }
+  ref_IMergeGamePresenter_IGamePresenter: "IGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IMergeGamePresenter_MoveDisposition: "MoveDisposition\nAdaptadores · presentación de la partida" { link: "presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_Direction: "Direction\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_MergeMove: "MergeMove\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_MergeState: "MergeState\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_MoveDisposition: "MoveDisposition\nAdaptadores · presentación de la partida" { link: "presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_ProjectedGamePresenter: "ProjectedGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_Slide: "Slide\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeGamePresenter_Tile: "Tile\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergePresentationMapper_IVariantPresentationMapper: "IVariantPresentationMapper\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_CellHammered: "CellHammered\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_Direction: "Direction\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_FlowerPlaced: "FlowerPlaced\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_FlowerUsed: "FlowerUsed\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_IVariantProjectionMapper: "IVariantProjectionMapper\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_MergeBroomMove: "MergeBroomMove\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_MergeHammerMove: "MergeHammerMove\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_MergeMove: "MergeMove\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_MergeState: "MergeState\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_MergeSwapMove: "MergeSwapMove\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_RejectionProjection: "RejectionProjection\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_Slide: "Slide\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_StonePlaced: "StonePlaced\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_Tile: "Tile\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TileFellAsleep: "TileFellAsleep\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TileSpawned: "TileSpawned\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TileWokeUp: "TileWokeUp\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TilesMerged: "TilesMerged\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TilesSlid: "TilesSlid\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TilesSwapped: "TilesSwapped\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeProjectionMapper_TilesSwept: "TilesSwept\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_IMergeGamePresenter -> ref_IMergeGamePresenter_IGamePresenter: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IMergeGamePresenter -> c_MergeEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IMergeGamePresenter -> c_MergeExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IMergeGamePresenter -> c_MergePreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IMergeGamePresenter -> c_MergeTileVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IMergeGamePresenter -> ref_IMergeGamePresenter_MoveDisposition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeCellHammeredVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeExtraVisual -> c_MergeDirectionSample: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MergeFlowerPlacedVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeFlowerUsedVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_CoordKeyCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_Direction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> c_IMergeGamePresenter: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> c_MergeExtraVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_MergeMove: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> c_MergePresentationMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> c_MergePreviewVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> c_MergeProjectionMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_MergeState: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> c_MergeTileVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_MoveDisposition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_ProjectedGamePresenter: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_Slide: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeGamePresenter -> ref_MergeGamePresenter_Tile: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergePresentationMapper -> ref_MergePresentationMapper_IVariantPresentationMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergePresentationMapper -> c_MergeEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergePresentationMapper -> c_MergeExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergePresentationMapper -> c_MergePreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergePresentationMapper -> c_MergeTileVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_CellHammered: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_Direction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_FlowerPlaced: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_FlowerUsed: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_IVariantProjectionMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_MergeBroomMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeCellHammeredVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeDirectionSample: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> c_MergeExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> c_MergeFlowerPlacedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeFlowerUsedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_MergeHammerMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_MergeMove: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> c_MergePreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_MergeState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> c_MergeStonePlacedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_MergeSwapMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTileFellAsleepVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTileSpawnedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTileVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> c_MergeTileWokeUpVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTilesMergedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTilesSlidVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTilesSwappedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> c_MergeTilesSweptVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_RejectionProjection: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_Slide: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_StonePlaced: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_Tile: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TileFellAsleep: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TileSpawned: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TileWokeUp: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TilesMerged: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TilesSlid: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TilesSwapped: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeProjectionMapper -> ref_MergeProjectionMapper_TilesSwept: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStonePlacedVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTileFellAsleepVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTileSpawnedVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTileSpawnedVisual -> c_MergeTileVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeTileWokeUpVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTilesMergedVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTilesMergedVisual -> c_MergeTileVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeTilesSlidVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTilesSwappedVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeTilesSweptVisual -> c_MergeEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

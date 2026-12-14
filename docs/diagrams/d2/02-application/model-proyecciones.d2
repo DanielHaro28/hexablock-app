@@ -1,0 +1,423 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › modelo de la aplicación › proyecciones de la partida" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_BoardCellProjection: "BoardCellProjection<TCellData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+BoardCellProjection(coordKey: String, content: TCellData?)": ""
+    "+coordKey": "String"
+    "+content": "TCellData?"
+    "+get isOccupied": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_BoardProjection: "BoardProjection<TCellData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+factory BoardProjection(cells: Iterable<BoardCellProjection<TCellData>>)": ""
+    "-BoardProjection._(cells: List<BoardCellProjection<TCellData>>, _byKey: Map<String, BoardCellProjection<TCellData>>)": ""
+    "+cells": "List<BoardCellProjection<TCellData>>"
+    "-_byKey": "Map<String, BoardCellProjection<TCellData>>"
+    "+get cellCount": "int"
+    "+get occupiedCount": "int"
+    "+get isFull": "bool"
+    "+cellByKey(coordKey: String)": "BoardCellProjection<TCellData>?"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<BoardCellProjection<TCellData>>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_DefeatOutcomeProjection: "DefeatOutcomeProjection\nGameOutcomeProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+DefeatOutcomeProjection(canRescue: bool)": ""
+    "+canRescue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_EndRescueOutcomeProjection: "EndRescueOutcomeProjection<TCellData, TExtra>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+EndRescueOutcomeProjection(state: GameStateProjection<TCellData, TExtra>, progress?: VariantProgress?, completedLevelId?: String?)": ""
+    "+state": "GameStateProjection<TCellData, TExtra>"
+    "+progress": "VariantProgress?"
+    "+completedLevelId": "String?"
+  }
+  c_GameActionsProjection: "GameActionsProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameActionsProjection(canPause, canResume, canContinue, canEndRescue, isEnded, canUndo, canRedo, undoSteps, supportsPowers, awaitingPayment)": ""
+    "+canPause": "bool"
+    "+canResume": "bool"
+    "+canContinue": "bool"
+    "+canEndRescue": "bool"
+    "+isEnded": "bool"
+    "+canUndo": "bool?"
+    "+canRedo": "bool?"
+    "+undoSteps": "int"
+    "+supportsPowers": "bool"
+    "+awaitingPayment": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameEventProjection: "«sealed» GameEventProjection<TEventData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameEventProjection()": ""
+  }
+  c_GameOutcomeProjection: "«sealed» GameOutcomeProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameOutcomeProjection()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameOverPhaseProjection: "GameOverPhaseProjection\nGamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameOverPhaseProjection()": ""
+    "+toString()": "String"
+  }
+  c_GamePhaseProjection: "«sealed» GamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GamePhaseProjection()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GamePowersProjection: "GamePowersProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GamePowersProjection(available: Iterable<PowerSpecProjection>, rescue: Iterable<PowerSpecProjection>, used: int, max: int)": ""
+    "+available": "List<PowerSpecProjection>"
+    "+rescue": "List<PowerSpecProjection>"
+    "+used": "int"
+    "+max": "int"
+    "+operator ==(other: Object)": "bool"
+    "-static _sameSpecs(a: List<PowerSpecProjection>, b: List<PowerSpecProjection>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameProjector: "GameProjector<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>, TCellData, TEventData, TPreviewData, TExtra>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameProjector(_mapper: IVariantProjectionMapper<C, TCell, TMove, TState, TCellData, TEventData, TPreviewData, TExtra>)": ""
+    "-_mapper": "IVariantProjectionMapper<C, TCell, TMove, TState, TCellData, TEventData, TPre…"
+    "+projectSnapshot(snapshot: GameSnapshot<C, TState>)": "GameStateProjection<TCellData, TExtra>"
+    "-_projectPowerSpec(spec: PowerSpec)": "PowerSpecProjection"
+    "+projectBoard(board: Board<C, TCell>)": "BoardProjection<TCellData>"
+    "+projectPhase(phase: GamePhase)": "GamePhaseProjection"
+    "+projectActions(snapshot: GameSnapshot<C, TState>)": "GameActionsProjection"
+    "+projectRejection(reason: RejectionReason)": "RejectionProjection"
+    "+projectEvent(event: GameEvent<C>)": "GameEventProjection<TEventData>"
+    "+projectEvents(events: Iterable<GameEvent<C>>)": "List<GameEventProjection<TEventData>>"
+    "+projectOutcome(outcome: GameOutcome)": "GameOutcomeProjection"
+    "+projectPreview(move: TMove, rejection: RejectionReason?)": "MovePreviewProjection<TPreviewData>"
+    "+projectTurnOutcome(outcome: GameTurnOutcome<C, TState>)": "TurnOutcomeProjection<TCellData, TEventData, TExtra>"
+    "+projectEndRescueOutcome(outcome: EndRescueOutcome<C, TState>)": "EndRescueOutcomeProjection<TCellData, TExtra>"
+  }
+  c_GameStateProjection: "GameStateProjection<TCellData, TExtra>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameStateProjection(board, score, phase, actions, powersUsed, levelId, activeTime, token, extra, powers?)": ""
+    "+board": "BoardProjection<TCellData>"
+    "+score": "int"
+    "+phase": "GamePhaseProjection"
+    "+actions": "GameActionsProjection"
+    "+powersUsed": "int"
+    "+levelId": "String?"
+    "+activeTime": "Duration?"
+    "+token": "int"
+    "+extra": "TExtra"
+    "+powers": "GamePowersProjection?"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_IVariantProjectionMapper: "«interface» IVariantProjectionMapper<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>, TCellData, TEventData, TPreviewData, TExtra>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract coordKey(coord: C)": "String"
+    "+abstract cellData(cell: TCell)": "TCellData"
+    "+abstract extraOf(state: TState)": "TExtra"
+    "+abstract variantEventOf(event: GameEvent<C>)": "TEventData?"
+    "+abstract rejectionOf(reason: RejectionReason)": "RejectionProjection"
+    "+abstract previewOf(move: TMove)": "TPreviewData"
+  }
+  c_MovePreviewProjection: "MovePreviewProjection<TPreviewData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+MovePreviewProjection(move: TPreviewData, rejection?: RejectionProjection?)": ""
+    "+move": "TPreviewData"
+    "+rejection": "RejectionProjection?"
+    "+get isValid": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_MoveRejectedEventProjection: "MoveRejectedEventProjection<TEventData>\nGameEventProjection<TEventData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+MoveRejectedEventProjection(rejection: RejectionProjection)": ""
+    "+rejection": "RejectionProjection"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_OngoingOutcomeProjection: "OngoingOutcomeProjection\nGameOutcomeProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+OngoingOutcomeProjection()": ""
+    "+toString()": "String"
+  }
+  c_PausedPhaseProjection: "PausedPhaseProjection\nGamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PausedPhaseProjection(inRescue?: bool)": ""
+    "+inRescue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PhaseChangedEventProjection: "PhaseChangedEventProjection<TEventData>\nGameEventProjection<TEventData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PhaseChangedEventProjection(from: GamePhaseProjection, to: GamePhaseProjection)": ""
+    "+from": "GamePhaseProjection"
+    "+to": "GamePhaseProjection"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PlayingPhaseProjection: "PlayingPhaseProjection\nGamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PlayingPhaseProjection()": ""
+    "+toString()": "String"
+  }
+  c_PowerSpecProjection: "PowerSpecProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PowerSpecProjection(id: String, target: PowerTargetProjection)": ""
+    "+id": "String"
+    "+target": "PowerTargetProjection"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PowerTargetProjection: "«enum» PowerTargetProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+none": ""
+    "+cell": ""
+    "+twoCells": ""
+    "+trayPiece": ""
+  }
+  c_RejectionProjection: "RejectionProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RejectionProjection(code: String, details?: Map<String, String>)": ""
+    "+code": "String"
+    "+details": "Map<String, String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RescuePhaseProjection: "RescuePhaseProjection\nGamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RescuePhaseProjection()": ""
+    "+toString()": "String"
+  }
+  c_ResolvingPhaseProjection: "ResolvingPhaseProjection\nGamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ResolvingPhaseProjection()": ""
+    "+toString()": "String"
+  }
+  c_ScoreChangedEventProjection: "ScoreChangedEventProjection<TEventData>\nGameEventProjection<TEventData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ScoreChangedEventProjection(from: int, to: int)": ""
+    "+from": "int"
+    "+to": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StateRestoredEventProjection: "StateRestoredEventProjection<TEventData>\nGameEventProjection<TEventData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+StateRestoredEventProjection()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TurnOutcomeProjection: "TurnOutcomeProjection<TCellData, TEventData, TExtra>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+TurnOutcomeProjection(accepted, outcome, rejection, events, state, progress?, completedLevelId?, completionFailure?)": ""
+    "+accepted": "bool"
+    "+outcome": "GameOutcomeProjection?"
+    "+rejection": "RejectionProjection?"
+    "+events": "List<GameEventProjection<TEventData>>"
+    "+state": "GameStateProjection<TCellData, TExtra>"
+    "+progress": "VariantProgress?"
+    "+completedLevelId": "String?"
+    "+completionFailure": "AppFailure?"
+  }
+  c_VariantEventProjection: "VariantEventProjection<TEventData>\nGameEventProjection<TEventData>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+VariantEventProjection(data: TEventData)": ""
+    "+data": "TEventData"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_VictoryOutcomeProjection: "VictoryOutcomeProjection\nGameOutcomeProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+VictoryOutcomeProjection(canContinue: bool)": ""
+    "+canContinue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_VictoryPhaseProjection: "VictoryPhaseProjection\nGamePhaseProjection" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+VictoryPhaseProjection(canContinue: bool)": ""
+    "+canContinue": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_sameMap: "«function» sameMap" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+sameMap<K, V>(a: Map<K, V>, b: Map<K, V>)": "bool"
+  }
+  c_unorderedMapHash: "«function» unorderedMapHash" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+unorderedMapHash<K, V>(map: Map<K, V>)": "int"
+  }
+  ref_EndRescueOutcomeProjection_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_AcceptedMove: "AcceptedMove\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_Defeat: "Defeat\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_EndRescueOutcome: "EndRescueOutcome\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GameOutcome: "GameOutcome\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GameOverPhase: "GameOverPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GamePowersSnapshot: "GamePowersSnapshot\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GameSnapshot: "GameSnapshot\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_GameTurnOutcome: "GameTurnOutcome\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_MoveRejected: "MoveRejected\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_MoveResult: "MoveResult\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_Ongoing: "Ongoing\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_PausedPhase: "PausedPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_PhaseChanged: "PhaseChanged\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_PlayingPhase: "PlayingPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_PowerTarget: "PowerTarget\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_RejectedMove: "RejectedMove\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_RescuePhase: "RescuePhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_ResolvingPhase: "ResolvingPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_ScoreChanged: "ScoreChanged\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_StateRestored: "StateRestored\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_Victory: "Victory\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProjector_VictoryPhase: "VictoryPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IVariantProjectionMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IVariantProjectionMapper_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IVariantProjectionMapper_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IVariantProjectionMapper_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TurnOutcomeProjection_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TurnOutcomeProjection_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_BoardProjection <-> c_BoardCellProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_DefeatOutcomeProjection -> c_GameOutcomeProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_EndRescueOutcomeProjection <-> c_GameStateProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_EndRescueOutcomeProjection -> ref_EndRescueOutcomeProjection_VariantProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameOverPhaseProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GamePowersProjection <-> c_PowerSpecProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameProjector -> ref_GameProjector_AcceptedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_BoardCellProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_BoardProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_Defeat: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_DefeatOutcomeProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_EndRescueOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_EndRescueOutcomeProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GameActionsProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GameEventProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GameOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GameOutcomeProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GameOverPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GameOverPhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GamePhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GamePowersProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GamePowersSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GameSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_GameStateProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_GameTurnOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_IVariantProjectionMapper: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameProjector -> c_MovePreviewProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_MoveRejected: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_MoveRejectedEventProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_MoveResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_Ongoing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_OngoingOutcomeProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_PausedPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_PausedPhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_PhaseChanged: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_PhaseChangedEventProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_PlayingPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_PlayingPhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_PowerSpecProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_PowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_PowerTargetProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_RejectedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_RejectionProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_RescuePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_RescuePhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_ResolvingPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_ResolvingPhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_ScoreChanged: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_ScoreChangedEventProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_StateRestored: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_StateRestoredEventProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_TurnOutcomeProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_VariantEventProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_Victory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_VictoryOutcomeProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> ref_GameProjector_VictoryPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProjector -> c_VictoryPhaseProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameStateProjection <-> c_BoardProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameStateProjection <-> c_GameActionsProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameStateProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameStateProjection <-> c_GamePowersProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_IVariantProjectionMapper -> ref_IVariantProjectionMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IVariantProjectionMapper -> ref_IVariantProjectionMapper_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IVariantProjectionMapper -> ref_IVariantProjectionMapper_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IVariantProjectionMapper -> c_RejectionProjection: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IVariantProjectionMapper -> ref_IVariantProjectionMapper_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MovePreviewProjection -> c_RejectionProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_MoveRejectedEventProjection -> c_GameEventProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveRejectedEventProjection -> c_RejectionProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_OngoingOutcomeProjection -> c_GameOutcomeProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PausedPhaseProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PhaseChangedEventProjection -> c_GameEventProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PhaseChangedEventProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlayingPhaseProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PowerSpecProjection -> c_PowerTargetProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RejectionProjection -> c_sameMap: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RejectionProjection -> c_unorderedMapHash: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RescuePhaseProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ResolvingPhaseProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ScoreChangedEventProjection -> c_GameEventProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StateRestoredEventProjection -> c_GameEventProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TurnOutcomeProjection -> ref_TurnOutcomeProjection_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_TurnOutcomeProjection <-> c_GameEventProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_TurnOutcomeProjection -> c_GameOutcomeProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_TurnOutcomeProjection <-> c_GameStateProjection: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TurnOutcomeProjection -> c_RejectionProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_TurnOutcomeProjection -> ref_TurnOutcomeProjection_VariantProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_VariantEventProjection -> c_GameEventProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VictoryOutcomeProjection -> c_GameOutcomeProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VictoryPhaseProjection -> c_GamePhaseProjection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

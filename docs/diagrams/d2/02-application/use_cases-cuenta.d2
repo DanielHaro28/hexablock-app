@@ -1,0 +1,505 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › casos de uso › cuenta, ajustes, economía y ranking" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_GetAvatarUseCase: "GetAvatarUseCase\nICommandService<(), CosmeticChoice>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetAvatarUseCase(_profiles: IProfileRepository, _wallet: IWalletReader, _catalog: IShopCatalog)": ""
+    "-_profiles": "IProfileRepository"
+    "-_wallet": "IWalletReader"
+    "-_catalog": "IShopCatalog"
+    "+execute(command: ())": "Future<Either<AppFailure, CosmeticChoice>>"
+  }
+  c_GetCellShapeUseCase: "GetCellShapeUseCase\nICommandService<(), CellShapeChoice>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetCellShapeUseCase(_settings: ISettingsRepository, _savedGames: ISavedGameIndex, _profiles: IProfileRepository)": ""
+    "-_settings": "ISettingsRepository"
+    "-_savedGames": "ISavedGameIndex"
+    "-_profiles": "IProfileRepository"
+    "+execute(command: ())": "Future<Either<AppFailure, CellShapeChoice>>"
+  }
+  c_GetLeaderboardUseCase: "GetLeaderboardUseCase\nICommandService<LeaderboardQuery, LeaderboardPage>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetLeaderboardUseCase(_rankings: ILeaderboardGateway)": ""
+    "-_rankings": "ILeaderboardGateway"
+    "+execute(command: LeaderboardQuery)": "Future<Either<AppFailure, LeaderboardPage>>"
+  }
+  c_GetSettingsUseCase: "GetSettingsUseCase\nICommandService<(), Settings>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetSettingsUseCase(_settings: ISettingsRepository)": ""
+    "-_settings": "ISettingsRepository"
+    "+execute(command: ())": "Future<Either<AppFailure, Settings>>"
+  }
+  c_GetSignedInAccountUseCase: "GetSignedInAccountUseCase\nICommandService<(), Profile?>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetSignedInAccountUseCase(_sessions: ISessionStore, _profiles: IProfileRepository, _clock: IClock)": ""
+    "-_sessions": "ISessionStore"
+    "-_profiles": "IProfileRepository"
+    "-_clock": "IClock"
+    "+execute(command: ())": "Future<Either<AppFailure, Profile?>>"
+  }
+  c_GetThemeUseCase: "GetThemeUseCase\nICommandService<(), CosmeticChoice>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetThemeUseCase(_profiles: IProfileRepository, _wallet: IWalletReader, _catalog: IShopCatalog, _themes: IThemeRepository)": ""
+    "-_profiles": "IProfileRepository"
+    "-_wallet": "IWalletReader"
+    "-_catalog": "IShopCatalog"
+    "-_themes": "IThemeRepository"
+    "+execute(command: ())": "Future<Either<AppFailure, CosmeticChoice>>"
+  }
+  c_GetWalletUseCase: "GetWalletUseCase\nICommandService<(), Wallet>, IWalletReader" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GetWalletUseCase(_profiles, _progress, _levels, _ledger, _snapshots, _economy, _catalog)": ""
+    "-_profiles": "IProfileRepository"
+    "-_progress": "IProgressRepository"
+    "-_levels": "ILevelSource"
+    "-_ledger": "ISpendLedgerRepository"
+    "-_snapshots": "IWalletSnapshotRepository"
+    "-_economy": "IEconomyConfig"
+    "-_catalog": "IShopCatalog"
+    "+execute(command: ())": "Future<Either<AppFailure, Wallet>>"
+    "+forProfile(profile: ProfileId)": "Future<Wallet>"
+  }
+  c_LoginUseCase: "LoginUseCase\nICommandService<Credentials, Profile>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LoginUseCase(_auth: IAuthGateway, sessions: ISessionStore, profiles: IProfileRepository, clock: IClock)": ""
+    "-_auth": "IAuthGateway"
+    "-_account": "AccountActivation"
+    "+execute(command: Credentials)": "Future<Either<AppFailure, Profile>>"
+  }
+  c_LogoutUseCase: "LogoutUseCase\nICommandService<(), Profile>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LogoutUseCase(_sessions: ISessionStore, _profiles: IProfileRepository)": ""
+    "-_sessions": "ISessionStore"
+    "-_profiles": "IProfileRepository"
+    "+execute(command: ())": "Future<Either<AppFailure, Profile>>"
+  }
+  c_PurchaseItem: "PurchaseItem" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PurchaseItem(itemId: String)": ""
+    "+itemId": "String"
+  }
+  c_PurchaseItemUseCase: "PurchaseItemUseCase\nICommandService<PurchaseItem, Wallet>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PurchaseItemUseCase(_profiles, _wallet, _catalog, _ledger, _unitOfWork, _clock, _newSpendId)": ""
+    "+static const unknownItem": "String"
+    "+static const itemRetired": "String"
+    "+static const alreadyOwned": "String"
+    "+static const cannotPay": "String"
+    "-_profiles": "IProfileRepository"
+    "-_wallet": "IWalletReader"
+    "-_catalog": "IShopCatalog"
+    "-_ledger": "ISpendLedgerRepository"
+    "-_unitOfWork": "IUnitOfWork"
+    "-_clock": "IClock"
+    "-_newSpendId": "String Function()"
+    "+execute(command: PurchaseItem)": "Future<Either<AppFailure, Wallet>>"
+  }
+  c_RegisterUseCase: "RegisterUseCase\nICommandService<NewAccount, Profile>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RegisterUseCase(_auth: IAuthGateway, sessions: ISessionStore, profiles: IProfileRepository, clock: IClock)": ""
+    "-_auth": "IAuthGateway"
+    "-_account": "AccountActivation"
+    "+execute(command: NewAccount)": "Future<Either<AppFailure, Profile>>"
+  }
+  c_SelectAvatar: "SelectAvatar" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SelectAvatar(itemId: String?)": ""
+    "+itemId": "String?"
+  }
+  c_SelectAvatarUseCase: "SelectAvatarUseCase\nICommandService<SelectAvatar, CosmeticChoice>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SelectAvatarUseCase(_profiles: IProfileRepository, _wallet: IWalletReader, _catalog: IShopCatalog)": ""
+    "+static const avatarNotOwned": "String"
+    "-_profiles": "IProfileRepository"
+    "-_wallet": "IWalletReader"
+    "-_catalog": "IShopCatalog"
+    "+execute(command: SelectAvatar)": "Future<Either<AppFailure, CosmeticChoice>>"
+  }
+  c_SelectTheme: "SelectTheme" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SelectTheme(itemId: String?)": ""
+    "+itemId": "String?"
+  }
+  c_SelectThemeUseCase: "SelectThemeUseCase\nICommandService<SelectTheme, CosmeticChoice>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SelectThemeUseCase(_profiles: IProfileRepository, _wallet: IWalletReader, _catalog: IShopCatalog, _themes: IThemeRepository)": ""
+    "+static const themeNotOwned": "String"
+    "-_profiles": "IProfileRepository"
+    "-_wallet": "IWalletReader"
+    "-_catalog": "IShopCatalog"
+    "-_themes": "IThemeRepository"
+    "+execute(command: SelectTheme)": "Future<Either<AppFailure, CosmeticChoice>>"
+  }
+  c_UpdateSettingsUseCase: "UpdateSettingsUseCase\nICommandService<SettingsChange, Settings>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+UpdateSettingsUseCase(_settings: ISettingsRepository, _savedGames: ISavedGameIndex, _profiles: IProfileRepository)": ""
+    "+static const cellShapeLocked": "String"
+    "-_settings": "ISettingsRepository"
+    "-_savedGames": "ISavedGameIndex"
+    "-_profiles": "IProfileRepository"
+    "+execute(command: SettingsChange)": "Future<Either<AppFailure, Settings>>"
+  }
+  ref_GetAvatarUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetAvatarUseCase_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_CellShapeChoice: "CellShapeChoice\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_ISavedGameIndex: "ISavedGameIndex\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetCellShapeUseCase_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_ILeaderboardGateway: "ILeaderboardGateway\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetLeaderboardUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSettingsUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSettingsUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSettingsUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSettingsUseCase_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSettingsUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSettingsUseCase_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetSignedInAccountUseCase_SignInRule: "SignInRule\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_IThemeRepository: "IThemeRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetThemeUseCase_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_Earnings: "Earnings\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_IEconomyConfig: "IEconomyConfig\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_ILevelSource: "ILevelSource\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_ISpendLedgerRepository: "ISpendLedgerRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_IWalletSnapshotRepository: "IWalletSnapshotRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_LevelCatalog: "LevelCatalog\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_LevelsProgress: "LevelsProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_RewardPolicy: "RewardPolicy\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GetWalletUseCase_WalletSnapshot: "WalletSnapshot\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_AccountActivation: "AccountActivation\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_Credentials: "Credentials\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_IAuthGateway: "IAuthGateway\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_SignInRule: "SignInRule\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoginUseCase_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LogoutUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_EitherUnitOfWork: "EitherUnitOfWork\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_ISpendLedgerRepository: "ISpendLedgerRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_ShopCatalog: "ShopCatalog\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_SpendEntry: "SpendEntry\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_SpendKind: "SpendKind\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PurchaseItemUseCase_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_AccountActivation: "AccountActivation\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_IAuthGateway: "IAuthGateway\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_NewAccount: "NewAccount\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_PasswordRule: "PasswordRule\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_SignInRule: "SignInRule\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RegisterUseCase_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectAvatarUseCase_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_IShopCatalog: "IShopCatalog\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_IThemeRepository: "IThemeRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SelectThemeUseCase_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_CellShapeChange: "CellShapeChange\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_ISavedGameIndex: "ISavedGameIndex\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UpdateSettingsUseCase_SettingsChange: "SettingsChange\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_CosmeticChoice: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_IWalletReader: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetAvatarUseCase -> ref_GetAvatarUseCase_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_CellShapeChoice: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_ISavedGameIndex: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_ISettingsRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetCellShapeUseCase -> ref_GetCellShapeUseCase_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_ILeaderboardGateway: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_LeaderboardPage: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_LeaderboardQuery: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetLeaderboardUseCase -> ref_GetLeaderboardUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSettingsUseCase -> ref_GetSettingsUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSettingsUseCase -> ref_GetSettingsUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSettingsUseCase -> ref_GetSettingsUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetSettingsUseCase -> ref_GetSettingsUseCase_ISettingsRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetSettingsUseCase -> ref_GetSettingsUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSettingsUseCase -> ref_GetSettingsUseCase_Settings: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_ISessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_Profile: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetSignedInAccountUseCase -> ref_GetSignedInAccountUseCase_SignInRule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_CosmeticChoice: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_IThemeRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_IWalletReader: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetThemeUseCase -> ref_GetThemeUseCase_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_Earnings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_IEconomyConfig: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_ILevelSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_IProgressRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_ISpendLedgerRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_IWalletReader: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_IWalletSnapshotRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_LevelCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_LevelsProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_RewardPolicy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_Wallet: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GetWalletUseCase -> ref_GetWalletUseCase_WalletSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_AccountActivation: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LoginUseCase -> ref_LoginUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_Credentials: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LoginUseCase -> ref_LoginUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_IAuthGateway: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LoginUseCase -> ref_LoginUseCase_IClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LoginUseCase -> ref_LoginUseCase_IProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_ISessionStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_Profile: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LoginUseCase -> ref_LoginUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_SignInRule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoginUseCase -> ref_LoginUseCase_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LogoutUseCase -> ref_LogoutUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LogoutUseCase -> ref_LogoutUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LogoutUseCase -> ref_LogoutUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LogoutUseCase -> ref_LogoutUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LogoutUseCase -> ref_LogoutUseCase_ISessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LogoutUseCase -> ref_LogoutUseCase_Profile: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LogoutUseCase -> ref_LogoutUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_EitherUnitOfWork: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_ISpendLedgerRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_IUnitOfWork: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_IWalletReader: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> c_PurchaseItem: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_ShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_SpendEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_SpendKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PurchaseItemUseCase -> ref_PurchaseItemUseCase_Wallet: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RegisterUseCase -> ref_RegisterUseCase_AccountActivation: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RegisterUseCase -> ref_RegisterUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_IAuthGateway: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RegisterUseCase -> ref_RegisterUseCase_IClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RegisterUseCase -> ref_RegisterUseCase_IProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_ISessionStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_NewAccount: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RegisterUseCase -> ref_RegisterUseCase_PasswordRule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_Profile: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RegisterUseCase -> ref_RegisterUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_SignInRule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RegisterUseCase -> ref_RegisterUseCase_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_CosmeticChoice: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_IWalletReader: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> c_SelectAvatar: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectAvatarUseCase -> ref_SelectAvatarUseCase_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_CosmeticChoice: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_IShopCatalog: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_IThemeRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_IWalletReader: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> c_SelectTheme: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SelectThemeUseCase -> ref_SelectThemeUseCase_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_CellShapeChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_ISavedGameIndex: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_ISettingsRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_Settings: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_UpdateSettingsUseCase -> ref_UpdateSettingsUseCase_SettingsChange: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+}

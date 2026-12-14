@@ -1,0 +1,345 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › modelo de la aplicación › niveles y progreso" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_CheckGuestProgress: "CheckGuestProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+CheckGuestProgress()": ""
+  }
+  c_GameProgress: "GameProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+static const maxBatchLevels": "int"
+    "+static const maxBatchBytes": "int"
+    "+GameProgress(gameId: String, sections: Map<String, VariantProgress>)": ""
+    "+gameId": "String"
+    "+sections": "Map<String, VariantProgress>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GameProgressConsolidator: "GameProgressConsolidator<C extends Coord, TState extends GameState<C, Object>>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameProgressConsolidator(record?: RecordUseCases?, level?: LevelProgressUseCases<TState>?)": ""
+    "-_recordUseCases": "RecordUseCases?"
+    "-_levelUseCases": "LevelProgressUseCases<TState>?"
+    "-_state": "GameProgressState"
+    "-_generation": "int"
+    "+get state": "GameProgressState"
+    "+get keepsRecord": "bool"
+    "+resetSessionProgress()": "void"
+    "-_isStale(generation: int, isStillCurrent: bool Function()?)": "bool"
+    "+readInitialRecord(isStillCurrent?: bool Function()?)": "Future<AppFailure?>"
+    "+saveRecord(finished: TState, powersUsed: int, isStillCurrent?: bool Function()?)": "Future<AppFailure?>"
+    "+applyEnding(ending: TState, completionFailure?: AppFailure?, receipt?: VariantProgress?, completedLevelId?: String?)": "void"
+    "-_applyReceipt(kept: VariantProgress?, ending: TState, completedLevelId: String?)": "void"
+    "+consolidateRecordAfterEnd(finished: GameSnapshot<C, TState>, isStillCurrent?: bool Function()?)": "Future<({bool changed, AppFailure? failure})>"
+    "+consolidateLevelAfterWin(won: GameSnapshot<C, TState>, isStillCurrent?: bool Function()?)": "Future<({bool changed, AppFailure? failure})>"
+    "-static _scoreOf(progress: VariantProgress?)": "int?"
+  }
+  c_GameProgressState: "GameProgressState" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameProgressState(record?: int?, recordKnown?: bool, newRecord?: bool, bestAttempt?: LevelAttempt?)": ""
+    "+static const empty": "GameProgressState"
+    "+record": "int?"
+    "+recordKnown": "bool"
+    "+newRecord": "bool"
+    "+bestAttempt": "LevelAttempt?"
+    "+copyWith(record?: int? Function()?, recordKnown?: bool?, newRecord?: bool?, bestAttempt?: LevelAttempt? Function()?)": "GameProgressState"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GameResult: "«sealed» GameResult" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameResult(game: GameKey, powersUsed?: int)": ""
+    "+game": "GameKey"
+    "+powersUsed": "int"
+  }
+  c_GuestImport: "GuestImport" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GuestImport(taken: int, saved: int)": ""
+    "+static const nothing": "GuestImport"
+    "+taken": "int"
+    "+saved": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_HighScoreProgress: "HighScoreProgress\nVariantProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+HighScoreProgress(score: int, achievedAt: DateTime)": ""
+    "+HighScoreProgress.withRanked(score: int, achievedAt: DateTime, ranked: ({DateTime achievedAt, int score})?)": ""
+    "+get best": "({DateTime achievedAt, int score})"
+    "+ranked": "({DateTime achievedAt, int score})?"
+    "+score": "int"
+    "+achievedAt": "DateTime"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_HighScoreResult: "HighScoreResult\nGameResult" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+HighScoreResult(game: GameKey, score: int, powersUsed?: int)": ""
+    "+score": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_ImportGuestProgress: "ImportGuestProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ImportGuestProgress()": ""
+  }
+  c_LevelAttempt: "LevelAttempt" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelAttempt(moves: int, achievedAt: DateTime, stars?: int?, timeMs?: int?, score?: int?)": ""
+    "+moves": "int"
+    "+stars": "int?"
+    "+timeMs": "int?"
+    "+score": "int?"
+    "+achievedAt": "DateTime"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LevelCatalog: "LevelCatalog" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelCatalog(_levels: ILevelSource)": ""
+    "-_levels": "ILevelSource"
+    "+load(game: GameKey)": "Future<List<LevelDefinition>>"
+  }
+  c_LevelCompletedResult: "LevelCompletedResult\nGameResult" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelCompletedResult(game, levelId, moves, model, powersUsed?, stars?, timeMs?, score?)": ""
+    "+levelId": "String"
+    "+moves": "int"
+    "+stars": "int?"
+    "+timeMs": "int?"
+    "+score": "int?"
+    "+model": "IProgressModel<LevelAttempt>"
+    "+withPowersUsed(count: int)": "LevelCompletedResult"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LevelDefinition: "LevelDefinition" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelDefinition(id: String, gameId: String, topology: String, order: int, version: int, name: Map<String, String>, variant: Map<String, Object?>)": ""
+    "+static const anyTopology": "String"
+    "+id": "String"
+    "+gameId": "String"
+    "+topology": "String"
+    "+order": "int"
+    "+version": "int"
+    "+name": "Map<String, String>"
+    "+variant": "Map<String, Object?>"
+    "+isFor(game: GameKey)": "bool"
+    "+toString()": "String"
+  }
+  c_LevelProgressUseCases: "LevelProgressUseCases<TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelProgressUseCases(resultOf: LevelCompletedResult Function(TState, Duration?), saveProgress: ICommandService<GameResult, VariantProgress>)": ""
+    "+resultOf": "LevelCompletedResult Function(TState, Duration?)"
+    "+saveProgress": "ICommandService<GameResult, VariantProgress>"
+  }
+  c_LevelStatus: "«enum» LevelStatus" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+locked": ""
+    "+available": ""
+    "+completed": ""
+  }
+  c_LevelSummary: "LevelSummary" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelSummary(level: LevelDefinition, status: LevelStatus, unlockedBy?: LevelDefinition?, stars?: int?)": ""
+    "+level": "LevelDefinition"
+    "+status": "LevelStatus"
+    "+unlockedBy": "LevelDefinition?"
+    "+static const maxStars": "int"
+    "+stars": "int?"
+    "+toString()": "String"
+  }
+  c_LevelsProgress: "LevelsProgress\nVariantProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelsProgress(levels: Map<String, LevelAttempt>, ranked?: Map<String, LevelAttempt>?)": ""
+    "+levels": "Map<String, LevelAttempt>"
+    "+ranked": "Map<String, LevelAttempt>"
+    "+operator ==(other: Object)": "bool"
+    "+static sameAttempts(a: Map<String, LevelAttempt>, b: Map<String, LevelAttempt>)": "bool"
+    "+get hashCode": "int"
+    "-static _hashAttempts(attempts: Map<String, LevelAttempt>)": "int"
+    "+toString()": "String"
+  }
+  c_PendingProgress: "PendingProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PendingProgress(game: GameKey, progress: VariantProgress, revisions: Map<ResultKey, int>)": ""
+    "+game": "GameKey"
+    "+progress": "VariantProgress"
+    "+revisions": "Map<ResultKey, int>"
+    "+static resultsOf(progress: VariantProgress)": "Set<ResultKey>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_ProgressConsolidation: "«abstract» ProgressConsolidation" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+static of(a: VariantProgress, b: VariantProgress, model?: IProgressModel<LevelAttempt>?)": "VariantProgress"
+    "+static bestLevels(a: LevelsProgress, b: LevelsProgress, model: IProgressModel<LevelAttempt>)": "LevelsProgress"
+    "-static _mergeAttempts(a: Map<String, LevelAttempt>, b: Map<String, LevelAttempt>, model: IProgressModel<LevelAttempt>)": "Map<String, LevelAttempt>"
+    "+static bestAttempt(a: LevelAttempt, b: LevelAttempt, model: IProgressModel<LevelAttempt>)": "LevelAttempt"
+    "+static bestRecord(a: HighScoreProgress, b: HighScoreProgress)": "HighScoreProgress"
+    "-static _bestScore(a: ({DateTime achievedAt, int score}), b: ({DateTime achievedAt, int score}))": "({DateTime achievedAt, int score})"
+  }
+  c_RecordUseCases: "RecordUseCases" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RecordUseCases(game: GameKey, getProgress: ICommandService<GameKey, VariantProgress?>, saveProgress: ICommandService<GameResult, VariantProgress>)": ""
+    "+game": "GameKey"
+    "+getProgress": "ICommandService<GameKey, VariantProgress?>"
+    "+saveProgress": "ICommandService<GameResult, VariantProgress>"
+  }
+  c_ResultKey: "ResultKey" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ResultKey.record()": ""
+    "+ResultKey.level(levelId: String)": ""
+    "+levelId": "String?"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SyncReport: "SyncReport" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SyncReport(sent: int, confirmed: int)": ""
+    "+static const nothingToSend": "SyncReport"
+    "+sent": "int"
+    "+confirmed": "int"
+    "+get stillPending": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_VariantProgress: "«sealed» VariantProgress" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+VariantProgress()": ""
+  }
+  c_joinLevels: "«function» joinLevels" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+joinLevels(bundled: Iterable<LevelDefinition>, downloaded: Iterable<LevelDefinition>)": "List<LevelDefinition>"
+  }
+  ref_CheckGuestProgress_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGuestProgress_HasGuestProgressUseCase: "HasGuestProgressUseCase\nAplicación · casos de uso" { link: "use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGuestProgress_pageFor: "pageFor\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGuestProgress_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_GameSnapshot: "GameSnapshot\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameProgressConsolidator_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameResult_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GuestImport_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GuestImport_ImportGuestProgressUseCase: "ImportGuestProgressUseCase\nAplicación · casos de uso" { link: "use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GuestImport_SyncAfterImport: "SyncAfterImport\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GuestImport_pageFor: "pageFor\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GuestImport_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ImportGuestProgress_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ImportGuestProgress_ImportGuestProgressUseCase: "ImportGuestProgressUseCase\nAplicación · casos de uso" { link: "use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ImportGuestProgress_SyncAfterImport: "SyncAfterImport\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ImportGuestProgress_pageFor: "pageFor\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ImportGuestProgress_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelCatalog_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelCatalog_ILevelSource: "ILevelSource\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelCompletedResult_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelDefinition_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelProgressUseCases_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PendingProgress_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressConsolidation_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RecordUseCases_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RecordUseCases_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncReport_SyncCubit: "SyncCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncReport_SyncFinished: "SyncFinished\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncReport_SyncProgressUseCase: "SyncProgressUseCase\nAplicación · casos de uso" { link: "use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncReport_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_GameProgress <-> c_VariantProgress: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator <-> c_GameProgressState: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_GameSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> c_HighScoreProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> c_HighScoreResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> c_LevelCompletedResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> c_LevelProgressUseCases: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameProgressConsolidator -> c_LevelsProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> c_RecordUseCases: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameProgressConsolidator -> ref_GameProgressConsolidator_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressConsolidator -> c_VariantProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameProgressState -> c_LevelAttempt: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameResult -> ref_GameResult_GameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HighScoreProgress -> c_VariantProgress: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HighScoreResult -> c_GameResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelCatalog -> ref_LevelCatalog_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelCatalog -> ref_LevelCatalog_ILevelSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelCatalog -> c_LevelDefinition: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelCatalog -> c_joinLevels: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelCompletedResult -> c_GameResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelCompletedResult -> ref_LevelCompletedResult_IProgressModel: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelCompletedResult -> c_LevelAttempt: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelDefinition -> ref_LevelDefinition_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelProgressUseCases -> c_GameResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelProgressUseCases -> ref_LevelProgressUseCases_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelProgressUseCases -> c_LevelCompletedResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow } }
+  c_LevelProgressUseCases -> c_VariantProgress: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelSummary -> c_LevelDefinition: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelSummary -> c_LevelStatus: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelsProgress <-> c_LevelAttempt: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LevelsProgress -> c_VariantProgress: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PendingProgress -> ref_PendingProgress_GameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PendingProgress -> c_HighScoreProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PendingProgress -> c_LevelsProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PendingProgress -> c_ResultKey: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_PendingProgress -> c_VariantProgress: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ProgressConsolidation -> c_HighScoreProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressConsolidation -> ref_ProgressConsolidation_IProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressConsolidation -> c_LevelAttempt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressConsolidation -> c_LevelsProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressConsolidation -> c_VariantProgress: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RecordUseCases -> ref_RecordUseCases_GameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RecordUseCases -> c_GameResult: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RecordUseCases -> ref_RecordUseCases_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RecordUseCases -> c_VariantProgress: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_joinLevels -> c_LevelDefinition: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_CheckGuestProgress_AccountCubit -> c_CheckGuestProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_CheckGuestProgress_HasGuestProgressUseCase -> c_CheckGuestProgress: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_CheckGuestProgress_pageFor -> c_CheckGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_CheckGuestProgress_registerDependencies -> c_CheckGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_GuestImport_AccountCubit -> c_GuestImport: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_GuestImport_ImportGuestProgressUseCase -> c_GuestImport: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_GuestImport_SyncAfterImport -> c_GuestImport: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_GuestImport_pageFor -> c_GuestImport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_GuestImport_registerDependencies -> c_GuestImport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_ImportGuestProgress_AccountCubit -> c_ImportGuestProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_ImportGuestProgress_ImportGuestProgressUseCase -> c_ImportGuestProgress: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_ImportGuestProgress_SyncAfterImport -> c_ImportGuestProgress: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_ImportGuestProgress_pageFor -> c_ImportGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_ImportGuestProgress_registerDependencies -> c_ImportGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_SyncReport_SyncCubit -> c_SyncReport: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_SyncReport_SyncFinished -> c_SyncReport: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_SyncReport_SyncProgressUseCase -> c_SyncReport: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_SyncReport_registerDependencies -> c_SyncReport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

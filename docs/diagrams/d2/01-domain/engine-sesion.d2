@@ -1,0 +1,303 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_engine › sesión, estrategias, deshacer y tiempo" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_ActiveTimer: "ActiveTimer\nITimed" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+ActiveTimer(engine: TimedEngine, clock: IMonotonicClock, elapsed?: Duration)": ""
+    "-_clock": "IMonotonicClock"
+    "-_closedMillis": "int"
+    "-_runningSinceMillis": "int?"
+    "+get activeTime": "Duration"
+    "-_onEvent(event: GameEvent<Coord>)": "void"
+    "-_start()": "void"
+    "-_stop()": "void"
+  }
+  c_CriteriaProgressModel: "CriteriaProgressModel<TAttempt>\nIProgressModel<TAttempt>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+CriteriaProgressModel(criteria: List<Criterion<TAttempt>>)": ""
+    "+criteria": "List<Criterion<TAttempt>>"
+    "+compare(a: TAttempt, b: TAttempt)": "int"
+  }
+  c_Criterion: "Criterion<TAttempt>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Criterion.fewer(valueOf: int Function(TAttempt))": ""
+    "+Criterion.more(valueOf: int Function(TAttempt))": ""
+    "+valueOf": "int Function(TAttempt)"
+    "-_moreIsBetter": "bool"
+    "+compare(a: TAttempt, b: TAttempt)": "int"
+  }
+  c_GameSession: "GameSession<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GameSession(engine: GameEngine<C, TCell, TMove, TState>, undo?: UndoHistory<TMove, TState>?, timer?: ActiveTimer?)": ""
+    "+engine": "GameEngine<C, TCell, TMove, TState>"
+    "-_undo": "UndoHistory<TMove, TState>?"
+    "-_timer": "ActiveTimer?"
+    "+get powers": "IPowerCapable<TState, TMove>?"
+    "+get undo": "IUndoable?"
+    "+get timer": "ITimed?"
+    "+snapshot()": "SavedGame<TState>"
+    "+snapshotAfter(turn: AcceptedMove<C, TState>, changesBoard: bool)": "SavedGame<TState>"
+  }
+  c_ILevelBased: "«interface» ILevelBased" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get levelId": "String"
+  }
+  c_IMonotonicClock: "«interface» IMonotonicClock" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract nowMillis()": "int"
+  }
+  c_IPieceSource: "«interface» IPieceSource<TPiece>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract next(random: Xorshift32)": "(TPiece, Xorshift32)"
+  }
+  c_IPowerCapable: "«interface» IPowerCapable<TState, TMove>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract availablePowers(state: TState)": "List<PowerSpec>"
+    "+abstract maxPowers(state: TState)": "int"
+    "+abstract powersUsed(state: TState)": "int"
+    "+abstract rescuePowers(state: TState)": "List<PowerSpec>"
+    "+abstract powerOf(move: TMove)": "PowerSpec?"
+  }
+  c_IProgressModel: "«interface» IProgressModel<TAttempt>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract compare(a: TAttempt, b: TAttempt)": "int"
+  }
+  c_IRandomSeeded: "«interface» IRandomSeeded" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get seed": "int"
+  }
+  c_IScoringPolicy: "«interface» IScoringPolicy<TState, TEvent>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract pointsFor(state: TState, events: Iterable<TEvent>)": "int"
+  }
+  c_ITimed: "«interface» ITimed" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get activeTime": "Duration"
+  }
+  c_IUndoable: "«interface» IUndoable" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get canUndo": "bool"
+    "+abstract get undoSteps": "int"
+    "+abstract get canRedo": "bool"
+    "+abstract undo()": "void"
+    "+abstract redo()": "void"
+  }
+  c_MoveCommand: "MoveCommand<TMove, TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MoveCommand(move: TMove?, before: TState, after: TState, changesBoard?: bool)": ""
+    "+changesBoard": "bool"
+    "+move": "TMove?"
+    "+before": "TState"
+    "+after": "TState"
+    "+undo(engine: Restorable<TState>)": "void"
+    "+redo(engine: Restorable<TState>)": "void"
+    "+toString()": "String"
+  }
+  c_NewGameOptions: "NewGameOptions" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+NewGameOptions(seed: int, levelId?: String?)": ""
+    "+seed": "int"
+    "+levelId": "String?"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PowerSpec: "PowerSpec" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PowerSpec(id: String, target?: PowerTarget, isRescue?: bool, changesBoard?: bool)": ""
+    "+id": "String"
+    "+target": "PowerTarget"
+    "+isRescue": "bool"
+    "+changesBoard": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PowerTarget: "«enum» PowerTarget" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+none": ""
+    "+cell": ""
+    "+twoCells": ""
+    "+trayPiece": ""
+  }
+  c_Restorable: "«interface» Restorable<TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract restore(snapshot: TState)": "void"
+  }
+  c_SavedGame: "SavedGame<TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SavedGame(state: TState, undo?: UndoSnapshot<TState>?, activeTime?: Duration?, inRescue?: bool)": ""
+    "+inRescue": "bool"
+    "+state": "TState"
+    "+undo": "UndoSnapshot<TState>?"
+    "+activeTime": "Duration?"
+  }
+  c_TimedEngine: "«interface» TimedEngine" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get phase": "GamePhase"
+    "+abstract get syncEvents": "Stream<GameEvent<Coord>>"
+  }
+  c_UndoHistory: "UndoHistory<TMove, TState>\nIUndoable" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+UndoHistory(_engine, limit?, allowsRedo?, carryOver?, from?)": ""
+    "-_engine": "UndoableEngine<TMove, TState>"
+    "-_target": "Restorable<TState>"
+    "-_done": "List<MoveCommand<TMove, TState>>"
+    "-_undone": "List<MoveCommand<TMove, TState>>"
+    "+limit": "int?"
+    "+allowsRedo": "bool"
+    "+get canUndo": "bool"
+    "+get undoSteps": "int"
+    "+get canRedo": "bool"
+    "+undo()": "void"
+    "+redo()": "void"
+    "+snapshot()": "UndoSnapshot<TState>"
+    "+snapshotAfterTurn(changesBoard: bool)": "UndoSnapshot<TState>"
+    "-_load(saved: UndoSnapshot<TState>)": "void"
+    "-_record(command: MoveCommand<TMove, TState>)": "void"
+    "-_forget()": "void"
+  }
+  c_UndoSnapshot: "UndoSnapshot<TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+UndoSnapshot(undoStates?: List<TState>, redoStates?: List<TState>)": ""
+    "+undoStates": "List<TState>"
+    "+redoStates": "List<TState>"
+  }
+  c_UndoableEngine: "«interface» UndoableEngine<TMove, TState>\nRestorable<TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract get state": "TState"
+    "+abstract get phase": "GamePhase"
+    "+abstract get committedTurns": "Stream<MoveCommand<TMove, TState>>"
+  }
+  c_VariantFamily: "«interface» VariantFamily<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract createRules()": "IGameRules<C, TCell, TMove, TState>"
+    "+abstract createSession(options: NewGameOptions)": "GameSession<C, TCell, TMove, TState>"
+    "+abstract continueSession(saved: SavedGame<TState>)": "GameSession<C, TCell, TMove, TState>"
+  }
+  c_Xorshift32: "Xorshift32" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Xorshift32(seed: int)": ""
+    "-Xorshift32._(state: int)": ""
+    "+static const zeroSeedState": "int"
+    "+static const maxSeed": "int"
+    "-static const _mask": "int"
+    "+state": "int"
+    "-static _initialState(seed: int)": "int"
+    "+next()": "(int, Xorshift32)"
+    "+nextInt(n: int)": "(int, Xorshift32)"
+    "+chance(percent: int)": "(bool, Xorshift32)"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c__CarryingOver: "_CarryingOver<TState>\nRestorable<TState>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+_CarryingOver(_engine: UndoableEngine<Object?, TState>, _carryOver: TState Function(TState, TState))": ""
+    "-_engine": "UndoableEngine<Object?, TState>"
+    "-_carryOver": "TState Function(TState, TState)"
+    "+restore(snapshot: TState)": "void"
+  }
+  ref_ActiveTimer_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveTimer_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveTimer_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveTimer_PhaseChanged: "PhaseChanged\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_AcceptedMove: "AcceptedMove\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_Defeat: "Defeat\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_PausedPhase: "PausedPhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_RescuePhase: "RescuePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILevelBased_ActiveGameSession: "ActiveGameSession\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILevelBased_FitState: "FitState\nDominio · hexa_variants" { link: "variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILevelBased_SortState: "SortState\nDominio · hexa_variants" { link: "variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IRandomSeeded_LinesState: "LinesState\nDominio · hexa_variants" { link: "variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IRandomSeeded_MergeState: "MergeState\nDominio · hexa_variants" { link: "variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IRandomSeeded_SortState: "SortState\nDominio · hexa_variants" { link: "variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IScoringPolicy_01_domain_variants_lines: "5 clases de\nDominio · hexa_variants" { link: "variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IScoringPolicy_01_domain_variants_merge: "3 clases de\nDominio · hexa_variants" { link: "variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IScoringPolicy_01_domain_variants_sort: "3 clases de\nDominio · hexa_variants" { link: "variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TimedEngine_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TimedEngine_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TimedEngine_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UndoHistory_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_UndoableEngine_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantFamily_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantFamily_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantFamily_IGameRules: "IGameRules\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ActiveTimer -> ref_ActiveTimer_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveTimer -> ref_ActiveTimer_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveTimer -> ref_ActiveTimer_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveTimer -> c_IMonotonicClock: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ActiveTimer -> c_ITimed: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ActiveTimer -> ref_ActiveTimer_PhaseChanged: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveTimer -> c_TimedEngine: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CriteriaProgressModel <-> c_Criterion: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_CriteriaProgressModel -> c_IProgressModel: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameSession -> ref_GameSession_AcceptedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession <-> c_ActiveTimer: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameSession -> ref_GameSession_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> ref_GameSession_Defeat: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession <-> ref_GameSession_GameEngine: { style.stroke: "#8995A5"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameSession -> ref_GameSession_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> c_IPowerCapable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> c_ITimed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> c_IUndoable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> ref_GameSession_PausedPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> ref_GameSession_RescuePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession -> c_SavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSession <-> c_UndoHistory: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_IPieceSource -> c_Xorshift32: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IPowerCapable -> c_PowerSpec: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveCommand -> c_Restorable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_NewGameOptions -> c_Xorshift32: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PowerSpec -> c_PowerTarget: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SavedGame <-> c_UndoSnapshot: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_TimedEngine -> ref_TimedEngine_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TimedEngine -> ref_TimedEngine_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TimedEngine -> ref_TimedEngine_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UndoHistory -> ref_UndoHistory_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UndoHistory -> c_IUndoable: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_UndoHistory <-> c_MoveCommand: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_UndoHistory -> c_Restorable: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_UndoHistory -> c_UndoSnapshot: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UndoHistory -> c_UndoableEngine: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_UndoHistory -> c__CarryingOver: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UndoableEngine -> ref_UndoableEngine_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UndoableEngine -> c_MoveCommand: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_UndoableEngine -> c_Restorable: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_VariantFamily -> ref_VariantFamily_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantFamily -> c_GameSession: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantFamily -> ref_VariantFamily_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantFamily -> ref_VariantFamily_IGameRules: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantFamily -> c_NewGameOptions: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantFamily -> c_SavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__CarryingOver -> c_Restorable: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__CarryingOver -> c_UndoableEngine: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_ILevelBased_ActiveGameSession -> c_ILevelBased: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_ILevelBased_FitState -> c_ILevelBased: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_ILevelBased_SortState -> c_ILevelBased: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IRandomSeeded_LinesState -> c_IRandomSeeded: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IRandomSeeded_MergeState -> c_IRandomSeeded: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IRandomSeeded_SortState -> c_IRandomSeeded: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IScoringPolicy_01_domain_variants_lines -> c_IScoringPolicy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_IScoringPolicy_01_domain_variants_merge -> c_IScoringPolicy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_IScoringPolicy_01_domain_variants_sort -> c_IScoringPolicy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

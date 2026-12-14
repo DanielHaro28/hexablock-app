@@ -3350,6 +3350,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El equipo eligió vista general más detalle y unificar en D2; @DanielHaro28 aportó el contexto y el visor de la API. ⚠️ pendiente: revisar los diagramas y los pares de composición y agregación de `render.py` |
 | Lecciones | Un solo SVG con todas las clases, como el de la API, no cabe en 1 MB en la app (unos 3,7 KB por clase), así que el detalle se partió por módulo y el visor lleva los miembros como datos. La composición no se puede deducir del código: los rombos salen de pares revisados que el generador comprueba contra los campos, y tres pares de los diagramas viejos ya no existían. D2 no acepta palabras reservadas como `Direction` ni claves de más de 518 caracteres, por eso los nodos llevan prefijo y las firmas largas se acortan. `render.sh --check` detecta diagramas desactualizados, pero todavía no corre en el CI |
 
+### IA-336 · Vaciar historial de deshacer al iniciar un turno en rescate (D-281) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 14-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | Implementación de D-281 en `hexa_engine`; «Revisa mis PR abiertos, y corrigue si hay algo mal»; «agrega IA usage, las pruebas las revise yo 1 h» |
+| Resultado | Rama `fix/d-281-rescue-clears-undo` (sin Issue propio; implementa `D-281`, extendiendo `RN-POD-24` y `RN-COM-63`). Se añadió `fromRescue` a `MoveCommand`, se registró `_phase.acceptsOnlyRescuePowers` en `GameEngine._commit`, se vació el historial en `UndoHistory._record` y `UndoHistory.snapshotAfterTurn` cuando `fromRescue` es `true`, y se reenvió `engine.phase.acceptsOnlyRescuePowers` en `GameSession.snapshotAfter`. Se agregaron 3 pruebas unitarias bajo `RN-POD-24` en `packages/hexa_engine/test/session/game_session_test.dart` y helpers en `testing/hexa_test_support/lib/src/api/session_test_api.dart` |
+| Modificaciones del equipo | @DanielHaro28 eligió la opción A de `D-281` (rescate como punto sin vuelta en el motor) y revisó las pruebas escritas por la IA (D-59; 1 h) |
+| Lecciones | Reutilizar `_phase.acceptsOnlyRescuePowers` resuelve `D-281` de forma genérica en `hexa_engine` sin comprobar fases concretas ni conocer variantes; cubrir también `GameSession.snapshotAfter` asegura que una partida guardada al preparar un poder de rescate tampoco conserve pasos previos al tablero perdido |
+
 ## 4. Evaluación crítica
 
 

@@ -37,6 +37,21 @@ final class FakeServer implements HttpClientAdapter {
     () async => ResponseBody.fromString(jsonEncode(json), status),
   );
 
+  /// The server holds its answer, [status] with [json] encoded, until
+  /// [release]: a request stays on its way meanwhile.
+  void answersJsonLate(int status, Object? json) {
+    final held = _held = Completer<void>();
+    _answer = () async {
+      await held.future;
+      return ResponseBody.fromString(jsonEncode(json), status);
+    };
+  }
+
+  Completer<void>? _held;
+
+  /// Lets the answer of [answersJsonLate] go.
+  void release() => _held?.complete();
+
   /// The server answers [status] with [text], and [headers].
   void answersText(
     int status,

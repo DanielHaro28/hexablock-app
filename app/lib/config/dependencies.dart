@@ -192,7 +192,9 @@ Future<void> registerDependencies(
       levels: levels,
     );
   }
-  final sessionStore = storage.sessions;
+  // One store for the whole app, so a late 401 never forgets the session
+  // of the account that signed in meanwhile (#371).
+  final sessionStore = GuardedSessionStore(storage.sessions);
   final chain = AspectChain(
     appLogger,
     metrics,

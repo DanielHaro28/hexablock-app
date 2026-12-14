@@ -214,7 +214,7 @@ final class FitExtraVisual {
     Iterable<int> marked = const [],
     required this.levelOrder,
     required this.moves,
-    required this.playedTime,
+    this.playedTime,
     required this.stars,
     required this.thresholdsMoves,
     required this.thresholdsTime,
@@ -228,7 +228,10 @@ final class FitExtraVisual {
   final Set<int> marked;
   final int levelOrder;
   final int moves;
-  final Duration playedTime;
+
+  /// The time the player is credited with, or `null` if it was not measured
+  /// (T-39).
+  final Duration? playedTime;
   final FitStarsVisual stars;
   final int thresholdsMoves;
   final Duration thresholdsTime;

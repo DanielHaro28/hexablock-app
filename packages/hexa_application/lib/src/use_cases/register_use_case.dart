@@ -1,4 +1,5 @@
 import '../account.dart';
+import '../account_activation.dart';
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
@@ -20,45 +21,31 @@ import '../profile.dart';
 /// With an account signed in with a valid session, it gives a
 /// [RuleFailure] of [SignInRule.signedIn] before checking the password and
 /// changes nothing: that account signs out first; one whose session
-/// expired or was not kept may create another (D-237). Then the order is
-/// the one of `LogoutUseCase` (D-236): the gateway first, so a refusal
-/// changes nothing; then any session left on the device is forgotten, so
-/// no profile is ever active with another account's session (SEC-MOB-01);
-/// then the profile is activated and its session kept. If activating or
-/// keeping fails, the device is left without a session, and the app asks
-/// to sign in before it syncs (D-174), as when a session expires.
+/// expired or was not kept may create another (D-237). Then the API is
+/// asked first, so a refusal changes nothing, and [AccountActivation] makes
+/// the account the one that plays, the same way as `LoginUseCase` (D-236,
+/// #371).
 final class RegisterUseCase implements ICommandService<NewAccount, Profile> {
-  /// Creates accounts with [_auth], keeping their session in [_sessions]
-  /// and their profile in [_profiles], created at the time of [_clock].
-  RegisterUseCase(this._auth, this._sessions, this._profiles, this._clock);
+  /// Creates accounts with [_auth], keeping their session in `sessions`
+  /// and their profile in `profiles`, created at the time of `clock`.
+  RegisterUseCase(
+    this._auth,
+    ISessionStore sessions,
+    IProfileRepository profiles,
+    IClock clock,
+  ) : _account = AccountActivation(sessions, profiles, clock);
 
   final IAuthGateway _auth;
-  final ISessionStore _sessions;
-  final IProfileRepository _profiles;
-  final IClock _clock;
+  final AccountActivation _account;
 
   @override
   Future<Either<AppFailure, Profile>> execute(NewAccount command) async {
-    if (SignInRule.blocks(
-      await _profiles.active(),
-      await _sessions.read(),
-      _clock.now(),
-    )) {
+    if (await _account.blocked()) {
       return const Left(RuleFailure(SignInRule.signedIn));
     }
     if (PasswordRule.violation(command.password) case final code?) {
       return Left(ValidationFailure({'/password': code}));
     }
-    final signedIn = await _auth.register(command);
-    final profile = Profile(
-      id: signedIn.account,
-      kind: ProfileKind.account,
-      displayName: signedIn.displayName,
-      createdAt: _clock.now(),
-    );
-    await _sessions.clear();
-    await _profiles.activate(profile);
-    await _sessions.write(signedIn.session);
-    return Right(profile);
+    return Right(await _account.activate(await _auth.register(command)));
   }
 }

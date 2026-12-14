@@ -89,7 +89,7 @@ final class AuthGatewayTestApi {
     final client = DioApiClient(
       'https://api.hexablock.test',
       adapter: _server,
-      sessions: _sessions,
+      sessions: GuardedSessionStore(_sessions),
     );
     addTearDown(client.close);
     try {

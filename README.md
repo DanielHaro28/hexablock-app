@@ -330,4 +330,17 @@ base64 -w 0 hexablock-release.jks
 
 ## License
 
-Released under the [MIT License](LICENSE). Bundled fonts and audio retain their respective licenses.
+Released under the [MIT License](LICENSE). Bundled third-party binaries, fonts and audio retain their respective licenses.
+
+### Third-party attributions
+
+All external algorithms, bundled third-party code/binaries and media assets used in this repository are credited below and in their respective source files:
+
+| Component | Used in | Source | License |
+|---|---|---|---|
+| Xorshift32 PRNG (`13, 17, 5`) | [`xorshift32.dart`](packages/hexa_engine/lib/src/random/xorshift32.dart), [`hexsim.py`](tools/reference-sim/hexsim.py) | G. Marsaglia, *"Xorshift RNGs"*, *Journal of Statistical Software* 8(14), 1–6 (2003), <https://doi.org/10.18637/jss.v008.i14> | Published algorithm |
+| Hexagonal axial coordinates, neighbors, range, 60° rotation, pixel conversion & cube rounding | [`hex_coord.dart`](packages/hexa_topologies/lib/src/hex/hex_coord.dart), [`hex_topology.dart`](packages/hexa_topologies/lib/src/hex/hex_topology.dart), [`hex_layout.dart`](app/lib/frameworks/ui/topologies/hex_layout.dart), [`hexsim.py`](tools/reference-sim/hexsim.py) | A. Patel, *"Hexagonal Grids"*, Red Blob Games, <https://www.redblobgames.com/grids/hexagons/> | Reference algorithm |
+| `drift_worker.js` (`2.35.4`) | [`app/web/drift_worker.js`](app/web/drift_worker.js) | Simon Binder, [`simolus3/drift`](https://github.com/simolus3/drift) ([`app/web/LICENSES.md`](app/web/LICENSES.md)) | MIT |
+| `sqlite3.wasm` (`3.9.2`) | [`app/web/sqlite3.wasm`](app/web/sqlite3.wasm) | Simon Binder, [`simolus3/sqlite3.dart`](https://github.com/simolus3/sqlite3.dart) / [SQLite](https://www.sqlite.org/copyright.html) ([`app/web/LICENSES.md`](app/web/LICENSES.md)) | BSD-3-Clause / Public Domain |
+| Fredoka & Nunito fonts | [`app/assets/fonts/`](app/assets/fonts/) | The Fredoka Project Authors & The Nunito Project Authors ([`Fredoka-OFL.txt`](app/assets/fonts/Fredoka-OFL.txt), [`Nunito-OFL.txt`](app/assets/fonts/Nunito-OFL.txt)) | SIL OFL 1.1 |
+| Background music & sound effects | [`app/assets/audio/`](app/assets/audio/) | Abstraction, Kenney & Chequered Ink ([`app/assets/audio/LICENSES.md`](app/assets/audio/LICENSES.md)) | CC0 1.0 |

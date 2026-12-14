@@ -17,6 +17,14 @@ const REQUIRE_BROWSER = process.argv.includes('--require-browser');
 const SETTLE_MS = 500;
 const HOME_TIMEOUT_MS = 30000;
 const DRIFT_FAILURE_TIMEOUT_MS = 15000;
+const CHROME_START_TIMEOUT_MS = 30000;
+const POLL_MS = 100;
+
+/**
+ * A failure to start, reach or stop the browser, as opposed to a failure of
+ * the app under test. The controlled Drift failure only accepts the latter.
+ */
+class BrowserSetupError extends Error {}
 
 const HOME_SHOP_LABELS = new Set(['Shop', 'Tienda']);
 const HOME_SETTINGS_LABELS = new Set(['Settings', 'Ajustes']);
@@ -279,33 +287,7 @@ async function verifyInBrowser(
   );
 
   try {
-    const cdpPort = await new Promise((resolvePromise, rejectPromise) => {
-      const timer = setTimeout(
-        () => rejectPromise(new Error('Timed out waiting for Chrome DevTools port')),
-        15000,
-      );
-      chrome.stderr.on('data', (chunk) => {
-        const match = String(chunk).match(/ws:\/\/127\.0\.0\.1:(\d+)\//);
-        if (match) {
-          clearTimeout(timer);
-          resolvePromise(Number(match[1]));
-        }
-      });
-      chrome.on('exit', (code) => {
-        clearTimeout(timer);
-        rejectPromise(new Error(`Chrome exited early with code ${code}`));
-      });
-    });
-
-    const targetsRes = await fetch(`http://127.0.0.1:${cdpPort}/json/list`);
-    const targets = await targetsRes.json();
-    const pageTarget = targets.find((t) => t.type === 'page') ?? targets[0];
-    if (!pageTarget?.webSocketDebuggerUrl) {
-      throw new Error('No Chrome page target found');
-    }
-
-    const cdp = new CdpClient(pageTarget.webSocketDebuggerUrl);
-    await cdp.connect();
+    const cdp = await connectToPage(chrome, userDataDir);
 
     const badResponses = [];
     const runtimeErrors = [];
@@ -362,8 +344,98 @@ async function verifyInBrowser(
       `OK: Browser verified ${BASE_PATH}/ + reload (${seenUrls.size} unique URLs, 0 errors)`,
     );
   } finally {
+    await stopChrome(chrome, userDataDir);
+  }
+}
+
+/**
+ * The DevTools port Chrome reports, read from its whole stderr (a line can
+ * arrive split in two chunks) or from the `DevToolsActivePort` file it writes
+ * in its profile, whichever comes first.
+ */
+function waitForDevToolsPort(chrome, userDataDir) {
+  return new Promise((resolvePromise, rejectPromise) => {
+    let stderr = '';
+    const portFile = join(userDataDir, 'DevToolsActivePort');
+    const finish = (settle) => {
+      clearTimeout(timer);
+      clearInterval(poll);
+      chrome.stderr.off('data', onData);
+      chrome.off('exit', onExit);
+      settle();
+    };
+    const onData = (chunk) => {
+      stderr += String(chunk);
+      const match = stderr.match(/ws:\/\/127\.0\.0\.1:(\d+)\//);
+      if (match) finish(() => resolvePromise(Number(match[1])));
+    };
+    const onExit = (code, signal) =>
+      finish(() =>
+        rejectPromise(
+          new BrowserSetupError(
+            `Chrome exited early with code ${code ?? signal}`,
+          ),
+        ),
+      );
+    const timer = setTimeout(
+      () =>
+        finish(() =>
+          rejectPromise(
+            new BrowserSetupError('Timed out waiting for Chrome DevTools port'),
+          ),
+        ),
+      CHROME_START_TIMEOUT_MS,
+    );
+    const poll = setInterval(() => {
+      if (!existsSync(portFile)) return;
+      const port = Number(readFileSync(portFile, 'utf8').split('\n')[0]);
+      if (port > 0) finish(() => resolvePromise(port));
+    }, POLL_MS);
+    chrome.stderr.on('data', onData);
+    chrome.on('exit', onExit);
+  });
+}
+
+/** A DevTools connection to Chrome's page, or a {@link BrowserSetupError}. */
+async function connectToPage(chrome, userDataDir) {
+  const cdpPort = await waitForDevToolsPort(chrome, userDataDir);
+  try {
+    const targetsRes = await fetch(`http://127.0.0.1:${cdpPort}/json/list`);
+    const targets = await targetsRes.json();
+    const pageTarget = targets.find((t) => t.type === 'page') ?? targets[0];
+    if (!pageTarget?.webSocketDebuggerUrl) {
+      throw new Error('No Chrome page target found');
+    }
+    const cdp = new CdpClient(pageTarget.webSocketDebuggerUrl);
+    await cdp.connect();
+    return cdp;
+  } catch (err) {
+    throw new BrowserSetupError(`Could not connect to Chrome: ${err.message}`);
+  }
+}
+
+/**
+ * Stops Chrome and removes its profile. Chrome's helper processes can still
+ * write to the profile for a moment after the browser process exits, so the
+ * removal retries on ENOTEMPTY and EBUSY instead of failing a passing check.
+ */
+async function stopChrome(chrome, userDataDir) {
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    const exited = new Promise((r) => chrome.once('exit', r));
     chrome.kill('SIGKILL');
-    rmSync(userDataDir, { recursive: true, force: true });
+    await exited;
+  }
+  try {
+    rmSync(userDataDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200,
+    });
+  } catch (err) {
+    throw new BrowserSetupError(
+      `Could not remove the Chrome profile: ${err.message}`,
+    );
   }
 }
 
@@ -374,6 +446,8 @@ async function verifyDriftFailureFailsCheck(chromePath) {
       homeTimeoutMs: DRIFT_FAILURE_TIMEOUT_MS,
     });
   } catch (err) {
+    // A browser that never started proves nothing about the app.
+    if (err instanceof BrowserSetupError) throw err;
     console.log(`OK: Controlled Drift failure rejected (${err.message})`);
     return;
   } finally {

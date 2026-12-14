@@ -28,12 +28,17 @@ const services = {
   'audioplayers': 'Audio players',
 };
 
-final base = '${Directory.current.path}/';
+// The analyzer takes platform paths; roots, filters and output use '/'.
+String posix(String path) => path.replaceAll(r'\', '/');
+
+final base = posix(Directory.current.uri.toFilePath());
 final edges = <String>{};
 
 String? local(Element e) {
-  final path = e.library?.firstFragment.source.fullName;
-  if (path == null || !path.startsWith(base)) return null;
+  final fullName = e.library?.firstFragment.source.fullName;
+  if (fullName == null) return null;
+  final path = posix(fullName);
+  if (!path.startsWith(base)) return null;
   final file = path.substring(base.length);
   final isType =
       e is InterfaceElement || e is TypeAliasElement || e is ExtensionElement;
@@ -94,11 +99,12 @@ Future<void> main() async {
         ? Directory(root).listSync(recursive: true).whereType<File>()
         : [File(root)];
     for (final file in files) {
-      final path = file.absolute.path;
-      if (!path.endsWith('.dart') ||
-          path.endsWith('.g.dart') ||
-          path.endsWith('.steps.dart') ||
-          path.contains('/frameworks/l10n/')) {
+      final path = file.absolute.uri.toFilePath();
+      final name = posix(path);
+      if (!name.endsWith('.dart') ||
+          name.endsWith('.g.dart') ||
+          name.endsWith('.steps.dart') ||
+          name.contains('/frameworks/l10n/')) {
         continue;
       }
       final result = await contexts

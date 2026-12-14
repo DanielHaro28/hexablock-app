@@ -54,13 +54,17 @@ flowchart TB
     F --> A --> U --> E
 ```
 
-Las dependencias apuntan **siempre hacia adentro**: la capa 4 conoce a la 3, la 3 a la 2, la 2 a la 1. Nunca al revés.
+Las dependencias apuntan **siempre hacia adentro**: una capa puede usar cualquiera más interna (la 4 a la 3, la 2 y la 1) y nunca una más externa.
+
+**Dependencia y llamada no son lo mismo.** Una dependencia es un `import` o una referencia a un tipo, y solo va hacia adentro. Una llamada sí puede ir hacia afuera en tiempo de ejecución: un caso de uso llama a `IProgressRepository`, que declara la capa 2, y quien responde es `LocalProgressRepository` (capa 3) sobre `DriftProgressStorage` (capa 4). La capa interna solo conoce su puerto; la implementación se la entrega el *composition root* (inversión de dependencias). `docs/diagrams/d2/dependencies.md` lista las dependencias resueltas del código, no las llamadas.
+
+**La excepción de composición.** `app/lib/config/` y `main.dart` (capa 4) importan todas las capas, también las variantes y las topologías, porque arman la app: crean las implementaciones, registran los módulos y envuelven los casos de uso con los aspectos. El resto de `app/lib/` no tiene esa licencia, y el script de arquitectura falla si una parte genérica importa una variante (§8).
 
 | Capa | Qué contiene | Qué **no** puede contener |
 |---|---|---|
 | **1. Entidades** | Motor genérico (tablero, ciclo de turno, estados, historial, eventos de dominio); abstracciones de topología, fuente de piezas, puntuación, progreso y azar (xorshift32); topologías concretas (hexágonos, cuadrados, triángulos, cubos); reglas, puntuación, fuentes y criterios de mejor intento de las 4 variantes; validadores de niveles; consolidación del progreso | Flutter, Drift, dio, `dart:io`, reloj del sistema, cualquier paquete de terceros |
 | **2. Casos de uso** | Casos de uso **genéricos** (iniciar partida, aplicar movimiento, deshacer, rehacer, pausar, guardar progreso, sincronizar, cargar niveles, iniciar y cerrar sesión, importar progreso de invitado, consultar ranking); **puertos** (interfaces) que necesitan; **aspectos** como decoradores que solo dependen de puertos | Implementaciones concretas, Flutter, cualquier nombre de variante |
-| **3. Adaptadores** | Cubits (uno por tipo de pantalla, genéricos sobre la variante); gateways; mappers dominio ↔ DTO y la serialización del estado de cada variante | Widgets, consultas SQL, detalles HTTP, imports de `app/lib/frameworks/` |
+| **3. Adaptadores** | Cubits (uno por tipo de pantalla, genéricos sobre la variante); presentadores y modelos visuales de la partida; gateways; repositorios locales (`Local*Repository`) sobre las interfaces de almacenamiento que implementa la capa 4 (D-292); mappers dominio ↔ DTO y la serialización del estado de cada variante | Widgets, consultas SQL, detalles HTTP, imports de `app/lib/frameworks/` |
 | **4. Frameworks** | Widgets, `CustomPainter` por topología y por contenido de celda, base de datos Drift y sus drivers `Drift*Storage` / `SavedGameStore` / `DriftUnitOfWork`, cliente dio (`DioApiClient`), audio, lectores de assets, almacenamiento seguro (`FlutterSecureKeyValueStore`), preferencias (`PrefsKeyValueStore`), i18n (ARB), `main.dart` y el *composition root* (D-292) | Reglas de juego |
 
 ## 3. Paquetes del repositorio (pub workspace)
@@ -169,6 +173,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `SaveProgressUseCase` | Guarda el resultado en el perfil activo y lo marca como pendiente de enviar | `IProgressRepository`, `ISyncOutbox` |
 | `SyncProgressUseCase` | Envía los resultados pendientes y consolida las respuestas (D-49) | `IProgressGateway`, `IProgressRepository`, `ISyncOutbox`, `ISessionStore` |
 | `LoadLevelsUseCase` | Junta los niveles incluidos y los descargados, los ordena y marca el estado de cada uno para el perfil activo (los valida el *mapper* al leerlos, SEC-MOB-06; D-185) | `ILevelSource`, `IProgressRepository`, `IProfileRepository` |
+| `ResolveNextLevelUseCase` | Dice qué nivel sigue al actual en orden de selección, o que era el último o ya no está (D-228) | `ILevelSource` (con `LevelCatalog`, que lee los incluidos y los descargados una vez) |
 | `RegisterUseCase` / `LoginUseCase` / `LogoutUseCase` | Cuenta y sesión | `IAuthGateway`, `ISessionStore`, `IProfileRepository` |
 | `ImportGuestProgressUseCase` | Consolida el progreso de invitado en la cuenta | `IProgressRepository`, `IProfileRepository` |
 | `GetLeaderboardUseCase` | Consulta el ranking | `ILeaderboardGateway` |
@@ -193,12 +198,16 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `IAuthGateway` | Registro e inicio de sesión | `HttpAuthGateway` (capa 3) → `DioApiClient` (capa 4) |
 | `ISessionStore` | Guardar y borrar el JWT | `LocalSessionStore` (capa 3) → `FlutterSecureKeyValueStore` (capa 4) |
 | `ISettingsRepository` | Idioma, audio, figura de las celdas (D-25) y símbolos de las fichas (D-295) | `LocalSettingsRepository` (capa 3) → `PrefsKeyValueStore` (capa 4) |
+| `IThemeRepository` | Tema elegido por perfil (RN-TND-20); el avatar lo guarda `IProfileRepository` (RN-TND-21) | `LocalThemeRepository` (capa 3) → `PrefsKeyValueStore` (capa 4) |
 | `IClock` | Hora actual y tiempo activo | `SystemClock` (capa 4; en pruebas: `FakeClock`) |
 | `IConnectivity` | Saber si hay red | `ConnectivityAdapter` (capa 4) |
 | `ILogger` | Registro estructurado (lo usan los aspectos, no los casos de uso) | `PlatformLogger` (capa 4) |
 | `ISpendLedgerRepository` / `IWalletSnapshotRepository` | Historial de gastos por perfil y último saldo del servidor (RN-ECO-20, 31) | `LocalSpendLedgerRepository` / `LocalWalletSnapshotRepository` (capa 3) → `DriftSpendLedgerStorage` / `DriftWalletSnapshotStorage` (capa 4) |
-| `IShopCatalog` / `IEconomyConfig` | Catálogo de la tienda; tabla de recompensas, logros y límite de poderes | Lector de assets |
-| `IWalletGateway` | Enviar los gastos y traer el saldo de la cuenta | Gateway → dio |
+| `IShopCatalog` / `IEconomyConfig` | Catálogo de la tienda; tabla de recompensas, logros y límite de poderes | `AssetShopCatalog` / `AssetEconomyConfig` (capa 4) |
+| `IWalletGateway` | Enviar los gastos y traer el saldo de la cuenta | `HttpWalletGateway` (capa 3) → `DioApiClient` (capa 4) |
+| `IWalletReader` | El saldo del perfil para los casos de uso que cobran o validan (#370) | `GetWalletUseCase` (capa 2) |
+
+**La partida activa** también es de la capa 2: `ActiveGameSession` guarda la `GameSession` y no la deja ver a presentación; `GameLifecycleCoordinator` decide cómo se empieza, se reemplaza y se sale, `GameProgressConsolidator` guarda el récord o el nivel ganado, y `GameProjector` proyecta el estado a contratos sin tipos del motor. `GameCubit` solo los coordina (detalle en `ARQ-03-APP-DETALLE.md` §4).
 
 **Aspectos** (decoradores en `hexa_application/aspects/`): envuelven cualquier caso de uso y solo dependen de puertos (`ILogger`, `IClock`, `ISessionStore`). Como envuelven el caso de uso **genérico**, aplican a las 4 variantes sin cambios (§3.5 del enunciado). Elegidos (D-40, D-41): registro, métricas, errores con reintentos y sesión, en ese orden de adentro hacia afuera; detalle en `ARQ-03-APP-DETALLE.md` §5.
 
@@ -206,8 +215,10 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 
 | Componente | Responsabilidad |
 |---|---|
-| **Cubits** por tipo de pantalla | `GameCubit` (genérico: sirve para las 4 variantes, con una sola acción `usePower`), `LevelSelectCubit`, `HomeCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit`, `WalletCubit` (contador de tarros) y `ShopCubit` (tienda). Escuchan los eventos de dominio y exponen un estado listo para dibujar |
+| **Cubits** por tipo de pantalla | `GameCubit` (genérico: sirve para las 4 variantes, con una sola acción `usePower`), `LevelSelectCubit`, `HomeCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit`, `WalletCubit` (contador de tarros), `ShopCubit` (tienda), `ThemeCubit` y `AvatarCubit` (tema y avatar), `LevelExitsCubit` (qué sigue al terminar un nivel), `BootCubit` (arranque), `SyncCubit` y `SignOutCubit`. Escuchan los eventos de dominio y exponen un estado listo para dibujar |
+| **Presentadores de partida** | `ProjectedGamePresenter` traduce las proyecciones de la capa 2 a modelos visuales con `GamePresentationAdapter` y el `IVariantPresentationMapper` de cada variante, sin importar el motor ni Flutter |
 | **Gateways** | Implementan los puertos remotos sobre dio; traducen errores HTTP a errores de aplicación |
+| **Repositorios locales** | `LocalProfileRepository`, `LocalProgressRepository`, `LocalLevelRepository`, `LocalSavedGameRepository`, `LocalSettingsRepository`, `LocalThemeRepository`, `LocalSpendLedgerRepository`, `LocalWalletSnapshotRepository`, `LocalSessionStore` y `LocalSyncOutbox` implementan los puertos con las reglas de traducción, sobre interfaces de almacenamiento (`ProfileStorage`, `ProgressStorage`, `SavedGameStorage`, `DownloadedLevelStorage`, `SpendLedgerStorage`, `WalletSnapshotStorage`, `KeyValueStore`, `SecureKeyValueStore`, `BundledLevelSource`) que implementan los drivers de la capa 4 (D-292) |
 | **Mappers** | Dominio ↔ DTO de la API; **serialización del estado de cada variante** (para pausar y guardar); traducción dominio ↔ registros planos en los repositorios locales de capa 3 (D-292) |
 
 ### 4.4 Capa 4 — frameworks
@@ -216,10 +227,10 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 |---|---|
 | **UI** | Pantallas y widgets. El tablero se dibuja combinando dos estrategias: el **layout de la topología** (dónde está cada celda y en qué celda cayó el toque) y el **pintor del contenido** de cada variante (color, pila, número, pieza). La barra de poderes y el diálogo de rescate se arman solos con `availablePowers`; el contador de tarros, la tienda, los temas (otro juego de tokens de la `ThemeExtension`, D-152) y los avatares son comunes a todas las variantes. Íconos en `app/assets/powers/` y `app/assets/modifiers/` |
 | **Audio** | Fachada (`AudioFacade`, con `audioplayers`, D-150) que recibe un `SoundId`: no hay audio en los casos de uso. La pantalla toca el sonido de cada evento al animarlo, y el `EventSounds` de cada variante, entregado por su `VariantModule`, dice cuál es (D-166) |
-| **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors`, `saved_games`, `spend_entries` y `wallet_snapshot` (D-37, D-48, D-49, D-263; columnas en `ARQ-04-APP-DATOS.md`), y los drivers sin reglas de negocio: `DriftProfileStorage`, `DriftProgressStorage`, `DriftUnitOfWork`, `SavedGameStore`, `DriftDownloadedLevelStorage`, `DriftSpendLedgerStorage`, `DriftWalletSnapshotStorage`, `AssetLevelSource`, `AssetEconomyConfig` y `AssetShopCatalog` (D-158, D-292) |
+| **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors`, `saved_games`, `spend_entries` y `wallet_snapshot` (D-37, D-48, D-49, D-263; columnas en `ARQ-04-APP-DATOS.md`), y los drivers sin reglas de negocio: `DriftProfileStorage`, `DriftProgressStorage`, `DriftUnitOfWork`, `SavedGameStore`, `DriftDownloadedLevelStorage`, `DriftSpendLedgerStorage`, `DriftWalletSnapshotStorage`, `AssetLevelSource`, `AssetEconomyConfig` y `AssetShopCatalog` (D-158, D-292). Cuando la app no guarda (RN-COM-114), los mismos puertos se arman en memoria (`frameworks/persistence/memory/`: `Memory*Repository`, `MemorySessionStore`, `MemorySyncOutbox`, `MemoryUnitOfWork`, `BundledLevelRepository`) |
 | **Red** | dio con interceptores: token JWT, tiempo de espera, traducción de errores |
 | **Plataforma** | `flutter_secure_storage` (`FlutterSecureKeyValueStore`), `shared_preferences` (`PrefsKeyValueStore`), `connectivity_plus` (`ConnectivityAdapter`), `PlatformLogger`, `SystemClock` y `SystemDelay` (D-292) |
-| **Composition root** | `main.dart` + `get_it`: crea las implementaciones, aplica los decoradores y registra variantes y topologías |
+| **Composition root** | `main.dart` + `get_it` (`app/lib/config/`): `DeviceStorage` junta todos los puertos que guardan algo del jugador, sobre el dispositivo o en memoria (D-145); después crea las demás implementaciones, aplica los decoradores y registra variantes y topologías |
 
 ## 5. Configuración: variantes y topologías
 
@@ -230,7 +241,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | Parámetros de cada variante | `assets/config/<gameId>.json` | por topología: forma del tablero y catálogo; además pesos, fórmula de puntaje, ficha objetivo |
 | Niveles incluidos | `assets/levels/<gameId>/*.json` | Validados en CI con el validador de niveles |
 
-**Figura elegida por el jugador (D-25):** `GetCellShapeUseCase` dice con qué figura se juega y `ActiveCellShape` (en `app/lib/config/`) la guarda para las pantallas; el *composition root* la despacha con la función genérica de ARQ-A-09 y la partida queda creada con su `TCoord`. Mientras exista una partida en curso o en pausa, la opción está bloqueada en Ajustes y `UpdateSettingsUseCase` rechaza el cambio (RN-TOP-31, D-275). Las figuras que aparecen en Ajustes son las registradas en `app/lib/config/` (RN-TOP-30), y la sección solo aparece si hay más de una (DIS-07).
+**Figura elegida por el jugador (D-25):** `GetCellShapeUseCase` dice con qué figura se juega y `ActiveCellShape` (en `app/lib/adapters/presentation/settings/`) la guarda para las pantallas; el *composition root* la despacha con la función genérica de ARQ-A-09 y la partida queda creada con su `TCoord`. Mientras exista una partida en curso o en pausa, la opción está bloqueada en Ajustes y `UpdateSettingsUseCase` rechaza el cambio (RN-TOP-31, D-275). Las figuras que aparecen en Ajustes son las registradas en `app/lib/config/` (RN-TOP-30), y la sección solo aparece si hay más de una (DIS-07).
 
 ## 6. Flujos principales
 
@@ -254,7 +265,7 @@ sequenceDiagram
     U-->>D: resultado
     D->>D: registra entrada, salida y duración
     D-->>C: resultado
-    C-->>W: estado para dibujar (con animaciones por evento)
+    C-->>W: estado para dibujar (proyectado por GameProjector y el presentador, con animaciones por evento)
     W->>A: sonido de cada evento al animarlo (EventSounds, D-166)
 ```
 

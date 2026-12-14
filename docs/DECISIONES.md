@@ -8,7 +8,7 @@
 > - Si un documento citado en *Dónde quedó* no está en este repo, está en `hexablock-api`.
 > - Una decisión cerrada solo se reabre si el equipo lo decide explícitamente. Los IDs nunca se reutilizan.
 >
-> **Última actualización:** 2026-12-13 (D-296: el avatar del jugador en el inicio) · 2026-12-13 (D-293: la app se llama «Honeycomb Buzzle») · 2026-12-13 (D-294 abierta y cerrada el mismo día con la opción recomendada, por autorización de @DavidCR20, en #375: E-CUB-1 queda fuera del alcance de la entrega con TEC-08) · 2026-12-13 (D-296: el avatar del jugador en el inicio) · 2026-12-13 (D-292: separación de repositorios locales en capa 3 y drivers en capa 4) · 2026-12-13 (D-291: siete avatares más en la tienda) · 2026-12-13 (D-290: el ícono de la app) · 2026-12-13 (D-289 en PRG-05: cómo se anima a Abi en la carga) · 2026-12-12 (D-283 cerrada en PRG-05)
+> **Última actualización:** 2026-12-13 (D-293: la app se llama «Honeycomb Buzzle») · 2026-12-13 (D-294 abierta y cerrada el mismo día con la opción recomendada, por autorización de @DavidCR20, en #375: E-CUB-1 queda fuera del alcance de la entrega con TEC-08) · 2026-12-13 (D-296: el avatar del jugador en el inicio) · 2026-12-13 (D-292: separación de repositorios locales en capa 3 y drivers en capa 4) · 2026-12-13 (D-291: siete avatares más en la tienda) · 2026-12-13 (D-290: el ícono de la app) · 2026-12-13 (D-289 en PRG-05: cómo se anima a Abi en la carga) · 2026-12-12 (D-283 cerrada en PRG-05)
 
 ---
 

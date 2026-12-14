@@ -72,7 +72,10 @@ final class GameSession<
   }) => SavedGame(
     turn.state,
     inRescue: turn.outcome == const Defeat(canRescue: true),
-    undo: _undo?.snapshotAfterTurn(changesBoard: changesBoard),
+    undo: _undo?.snapshotAfterTurn(
+      changesBoard: changesBoard,
+      fromRescue: engine.phase.acceptsOnlyRescuePowers,
+    ),
     activeTime: _timer?.activeTime,
   );
 }
